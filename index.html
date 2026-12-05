@@ -274,6 +274,43 @@
   .wx-tip{margin-top:16px;font-size:12.5px;line-height:1.9;color:#a9acb8;text-align:left}
   .wx-tip b{color:var(--gold);font-weight:700}
 
+  /* 联系客服悬浮按钮 */
+  .kefu-fab{
+    position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;
+    display:flex;align-items:center;gap:9px;cursor:pointer;border:none;
+    padding:13px 20px 13px 16px;border-radius:999px;font-family:var(--font);
+    font-size:13.5px;font-weight:800;letter-spacing:.04em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe089,#e0a44c 55%,#c98730);
+    box-shadow:0 12px 30px rgba(224,164,76,.38),0 0 0 1px rgba(255,255,255,.35) inset;
+    transition:transform .3s var(--ease),box-shadow .35s var(--ease);
+  }
+  .kefu-fab:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(224,164,76,.5)}
+  .kefu-fab:active{transform:translateY(0) scale(.97)}
+  .kefu-fab svg{width:19px;height:19px;flex:0 0 auto}
+  .kefu-fab .halo{
+    position:absolute;inset:-6px;border-radius:999px;border:1px solid rgba(255,215,140,.45);
+    animation:kefuPulse 2.4s ease-in-out infinite;pointer-events:none;
+  }
+  @keyframes kefuPulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.2;transform:scale(1.08)}}
+
+  /* 客服弹窗 */
+  .kefu-card{width:min(380px,100%);max-height:88vh}
+  .kefu-body{padding:18px 20px 26px;text-align:center}
+  .kefu-lead{font-size:13px;line-height:1.95;color:#b6b9c4;text-align:left;margin-bottom:14px}
+  .kefu-warn{
+    font-size:13px;line-height:1.95;font-weight:700;color:#ff5a5f;text-align:left;
+    background:rgba(255,58,66,.09);border:1px solid rgba(255,58,66,.32);
+    border-radius:12px;padding:12px 14px;margin-bottom:16px;
+  }
+  .kefu-warn em{font-style:normal;background:rgba(255,255,255,.10);border-radius:5px;padding:1px 6px;color:#ff8a8e}
+  .kefu-qr{width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#fff;display:grid;place-items:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.2)}
+  .kefu-qr img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+  .kefu-fallback{display:none;width:100%;height:100%;place-items:center;text-align:center;font-size:12.5px;line-height:1.9;color:#b9bcc8;
+    background:repeating-linear-gradient(45deg,#1c1e27,#1c1e27 10px,#212330 10px,#212330 20px)}
+  .kefu-tip{margin-top:14px;font-size:12px;line-height:1.9;color:#9fa2ae;text-align:left}
+  .kefu-tip b{color:var(--gold)}
+
   /* Toast */
   .toast{
     position:fixed;left:50%;bottom:40px;transform:translate(-50%,18px);z-index:80;
@@ -402,7 +439,44 @@
   <footer class="foot">
     <span class="line">虚拟商品，购买前请确认套餐类型与有效期</span>
     <span class="line"><b>辉凡正品卡网</b> · 正品保障 · 自动发卡 · 7×24 售后</span>
+    <span class="line">售前咨询 / 使用教程 / 售后处理，请点右下角「联系客服」</span>
   </footer>
+</div>
+
+<!-- 联系客服悬浮按钮 -->
+<button class="kefu-fab" id="kefuFab" type="button" aria-haspopup="dialog">
+  <span class="halo"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>
+    <path d="M8.5 9.5h7M8.5 13h4.5"/>
+  </svg>
+  联系客服
+</button>
+
+<!-- 客服弹窗 -->
+<div class="modal" id="kefuModal">
+  <div class="modal-card kefu-card">
+    <div class="modal-head">
+      <h3>联系客服</h3>
+      <button class="x" id="closeKefu">✕</button>
+    </div>
+    <div class="kefu-body">
+      <p class="kefu-lead">购买后如遇到卡密无效、无法使用、不会操作等问题，<b style="color:#f0ecE4">请截图后扫描下方二维码添加客服</b>，客服会协助售后处理并提供使用教程。</p>
+
+      <p class="kefu-warn">
+        ⚠ 切记：<br>
+        添加好友申请时，必须把<em>支付单号</em>填写在验证消息里一并发送，客服核对订单后才能通过；<br>
+        未填写支付单号、或通过后不提供订单信息的，<b>一律不同意</b>。
+      </p>
+
+      <div class="kefu-qr">
+        <img id="kefuQr" data-src="kefu-qr.png" alt="客服二维码" style="display:none">
+        <div class="kefu-fallback" id="kefuFallback">客服二维码待放入<br>kefu-qr.png</div>
+      </div>
+
+      <p class="kefu-tip">长按上方二维码保存到相册，打开微信「扫一扫」→ 相册选择图片添加。<br><b>支付单号</b>可在支付宝 / 微信的账单详情里复制。</p>
+    </div>
+  </div>
 </div>
 
 <!-- 微信收款码弹窗 -->
@@ -453,6 +527,7 @@
 /* ========== 支付配置 ========== */
 const PAY_CONFIG = {
   wechatQr: "wx-pay.png",  // 微信收款码图片，放在同目录，改名后这里同步改
+  kefuQr: "kefu-qr.png",   // 客服二维码图片，放在同目录
   contact: ""
 };
 
@@ -568,6 +643,28 @@ function closeWx(){
 document.getElementById('closeWx').addEventListener('click', closeWx);
 wxModal.addEventListener('click', (e)=>{ if(e.target === wxModal) closeWx(); });
 
+/* ========== 联系客服弹窗 ========== */
+const kefuModal = document.getElementById('kefuModal');
+const kefuQr = document.getElementById('kefuQr');
+const kefuFallback = document.getElementById('kefuFallback');
+
+kefuQr.addEventListener('error', ()=>{ kefuQr.style.display='none'; kefuFallback.style.display='grid'; });
+kefuQr.addEventListener('load', ()=>{ kefuQr.style.display='block'; kefuFallback.style.display='none'; });
+if(PAY_CONFIG.kefuQr) kefuQr.src = PAY_CONFIG.kefuQr;
+
+function openKefu(){
+  kefuModal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeKefu(){
+  kefuModal.classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('kefuFab').addEventListener('click', openKefu);
+document.getElementById('closeKefu').addEventListener('click', closeKefu);
+kefuQr.addEventListener('click', ()=>{ toast('长按二维码可保存到相册'); });
+kefuModal.addEventListener('click', (e)=>{ if(e.target === kefuModal) closeKefu(); });
+
 /* ========== 协议弹窗 ========== */
 const modal = document.getElementById('protocolModal');
 function openModal(){ modal.classList.add('show'); document.body.style.overflow='hidden'; }
@@ -575,7 +672,7 @@ function closeModal(){ modal.classList.remove('show'); document.body.style.overf
 document.getElementById('openProtocol').addEventListener('click', (e)=>{ e.stopPropagation(); openModal(); });
 document.getElementById('closeProtocol').addEventListener('click', closeModal);
 modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
-document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeModal(); if(typeof closeWx === 'function') closeWx(); } });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeModal(); closeWx(); closeKefu(); } });
 
 /* 初始状态 */
 refreshPay();
