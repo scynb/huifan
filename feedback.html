@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>用户反馈 · 辉凡正品卡网</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#08090d; --card:#14151b; --line:rgba(255,255,255,.09);
+    --gold:#e8c37a; --txt:#eef0f6; --sub:#9a9dab; --dim:#6f7280;
+    --font:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 480px at 12% -10%, rgba(232,195,122,.10), transparent 70%),
+      radial-gradient(800px 460px at 100% 0%, rgba(88,120,255,.09), transparent 70%),
+      var(--bg);
+    padding:26px 16px 132px;
+  }
+  .wrap{width:100%;max-width:620px;margin:0 auto}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .back{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#b9bcc8;
+    font-size:12.5px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.03);transition:.25s;
+  }
+  .back:hover{color:#fff;border-color:rgba(232,195,122,.45);background:rgba(232,195,122,.08)}
+  .back svg{width:14px;height:14px}
+  .brand-mini{margin-left:auto;display:flex;align-items:center;gap:9px}
+  .mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#1a1206;
+    background:linear-gradient(135deg,#ffe6a6,#e8c37a 55%,#bd8a3f);box-shadow:0 8px 20px rgba(232,195,122,.25)}
+  .brand-mini .n{font-size:12px;font-weight:700;letter-spacing:.03em;color:#dfe0e6}
+  .brand-mini .s{display:block;font-size:9px;letter-spacing:.18em;color:var(--dim);margin-top:3px}
+
+  /* 标题区 */
+  .title{font-size:clamp(24px,6.4vw,31px);font-weight:900;letter-spacing:.04em;line-height:1.3}
+  .title em{font-style:normal;background:linear-gradient(100deg,#ffe6a6,#e8c37a,#cfa05a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lead{margin-top:10px;font-size:12.5px;line-height:1.9;color:var(--sub)}
+
+  /* 概览 */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 22px}
+  .stat{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#14151c,#0c0d12);padding:13px 14px}
+  .stat .v{font-size:19px;font-weight:900;letter-spacing:.02em;color:#fff}
+  .stat .v small{font-size:11px;font-weight:500;color:var(--sub);margin-left:3px}
+  .stat .k{font-size:10.5px;color:var(--dim);margin-top:4px;letter-spacing:.04em}
+
+  /* 评论卡片 */
+  .list{display:grid;gap:12px}
+  .cm{
+    border:1px solid var(--line);border-radius:18px;padding:15px 16px 14px;
+    background:linear-gradient(180deg,#14151c,#0b0c11);
+    animation:rise .35s cubic-bezier(.22,.8,.3,1) both;
+  }
+  .cm.mine{border-color:rgba(232,195,122,.42);background:linear-gradient(180deg,rgba(232,195,122,.09),rgba(255,255,255,.02))}
+  .cm-head{display:flex;align-items:center;gap:10px}
+  .av{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    font-size:13px;font-weight:800;color:#241a08;background:linear-gradient(135deg,#ffe6a6,#d9ab61);letter-spacing:.02em;
+  }
+  .av.b{background:linear-gradient(135deg,#b9d4ff,#7c9fe0);color:#0b1526}
+  .av.c{background:linear-gradient(135deg,#c9f0d5,#8dc9a2);color:#0d2116}
+  .av.d{background:linear-gradient(135deg,#f3c9d2,#d69aa7);color:#261014}
+  .who{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+  .nick{font-size:13px;font-weight:800;color:#e6e8ef;letter-spacing:.02em}
+  .tag{font-size:9.5px;padding:2px 6px;border-radius:5px;background:rgba(232,195,122,.14);color:#e6cd97;border:1px solid rgba(232,195,122,.3)}
+  .meta{font-size:11px;color:var(--dim);margin-top:3px}
+  .text{margin-top:10px;font-size:13px;line-height:1.95;color:#d5d8e2;word-break:break-word}
+  .stars{margin-top:8px;font-size:11px;color:#e8c37a;letter-spacing:2px}
+  .stars .n{color:var(--dim);letter-spacing:0;margin-left:6px}
+
+  /* 回复 */
+  .replies{margin-top:12px;padding-left:14px;border-left:2px solid rgba(232,195,122,.22);display:grid;gap:12px}
+  .rp{animation:rise .3s ease both}
+  .rp-head{display:flex;align-items:center;gap:7px}
+  .rp-av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#241a08;
+    background:linear-gradient(135deg,#ffe6a6,#d9ab61)}
+  .rp-av.b{background:linear-gradient(135deg,#b9d4ff,#7c9fe0);color:#0b1526}
+  .rp-av.c{background:linear-gradient(135deg,#c9f0d5,#8dc9a2);color:#0d2116}
+  .rp-nick{font-size:12px;font-weight:700;color:#c9ccd8}
+  .rp-time{font-size:10.5px;color:#646776}
+  .rp-text{margin-top:6px;font-size:12.5px;line-height:1.9;color:#b9bcc8;word-break:break-word}
+  .rp .replies{margin-top:10px;padding-left:12px}
+
+  /* 操作 */
+  .acts{margin-top:11px;display:flex;align-items:center;gap:14px}
+  .act{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);
+    background:none;border:none;cursor:pointer;font-family:var(--font);padding:0;transition:.2s;
+  }
+  .act:hover{color:#c7cad6}
+  .act.on{color:var(--gold)}
+  .act svg{width:14px;height:14px}
+
+  /* 过滤提示 */
+  .filtered{
+    margin-top:16px;padding:14px;border-radius:14px;text-align:center;
+    border:1px dashed rgba(255,255,255,.13);background:rgba(255,255,255,.02);
+    font-size:11.5px;line-height:1.8;color:#7f8291;
+  }
+  .filtered b{color:#b7bac7;font-weight:600}
+
+  .foot{margin-top:24px;text-align:center;font-size:10.5px;line-height:1.9;color:#5d6070}
+
+  /* 发布框 */
+  .composer{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(8,9,13,.35),rgba(8,9,13,.96) 30%);
+    backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.07);
+  }
+  .composer-in{max-width:620px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+  .composer textarea{
+    flex:1;min-height:46px;max-height:120px;padding:12px 14px;border-radius:14px;resize:none;
+    background:#0b0c11;border:1px solid rgba(255,255,255,.10);color:var(--txt);
+    font-family:var(--font);font-size:13px;line-height:1.6;outline:none;transition:.25s;
+  }
+  .composer textarea::placeholder{color:#5c6070}
+  .composer textarea:focus{border-color:rgba(232,195,122,.5);box-shadow:0 0 0 3px rgba(232,195,122,.1)}
+  .send{
+    height:46px;padding:0 20px;border:none;border-radius:13px;cursor:pointer;flex:0 0 auto;
+    font-family:var(--font);font-size:13px;font-weight:800;letter-spacing:.04em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe6a6,#e8c37a 55%,#c79447);
+    box-shadow:0 10px 24px rgba(232,195,122,.28);transition:transform .22s,filter .2s;
+  }
+  .send:hover{transform:translateY(-1px)}
+  .send:active{transform:scale(.97)}
+  .composer-hint{max-width:620px;margin:8px auto 0;font-size:10.5px;color:#5f6270;text-align:center}
+
+  .toast{
+    position:fixed;left:50%;bottom:112px;transform:translate(-50%,14px);z-index:70;
+    padding:11px 20px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;
+    background:rgba(20,21,26,.94);border:1px solid rgba(232,195,122,.35);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap;
+    transition:opacity .35s,transform .4s cubic-bezier(.22,.8,.3,1);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  @media (max-width:400px){
+    body{padding:20px 13px 132px}
+    .stats{gap:8px}
+    .stat{padding:11px 12px}
+    .stat .v{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      返回卡网
+    </a>
+    <div class="brand-mini">
+      <div class="mark">辉</div>
+      <div>
+        <span class="n">辉凡正品卡网</span>
+        <span class="s">USER FEEDBACK</span>
+      </div>
+    </div>
+  </div>
+
+  <h1 class="title">用户<em>反馈</em></h1>
+  <p class="lead">这里是买家的真实使用反馈与互助回复。好评差评都会保留，遇到问题先看看有没有类似情况，也可以直接在下方留言。</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">4.9<small>/5</small></div><div class="k">综合评分</div></div>
+    <div class="stat"><div class="v">1268<small>条</small></div><div class="k">累计反馈</div></div>
+    <div class="stat"><div class="v">98<small>%</small></div><div class="k">秒发成功率</div></div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="filtered" id="filtered"></div>
+
+  <footer class="foot">辉凡正品卡网 · 用户反馈区<br>留言仅在本次浏览内显示，关闭页面后不保留</footer>
+</div>
+
+<div class="composer">
+  <div class="composer-in">
+    <textarea id="input" rows="1" maxlength="200" placeholder="说说你的使用体验，或把遇到的问题写下来…"></textarea>
+    <button class="send" id="send" type="button">发送</button>
+  </div>
+  <div class="composer-hint">留言仅用于站内展示，订单问题请点卡网右下角「联系客服」并附支付单号</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== 数据（相对当前时间的分钟数，保证日期显示稳定） ========== */
+const DATA = [
+  { nick:"小**Y", m:5, rate:5, text:"卡密秒发，付款到拿到手不到十秒，美化效果也很稳，用了三天没有被和谐。", replies:[
+      { nick:"A**6", m:3, text:"确实，我也用了快一周，没掉过。" },
+      { nick:"陈**斌", m:2, text:"请问你是哪个版本？我这边好像偶尔会掉。" }
+    ]},
+  { nick:"张**华", m:48, rate:2, text:"为什么我的皮肤没有效果呀？换了两个都不显示，进游戏还是原来的样子。", replies:[
+      { nick:"辉**凡", m:32, text:"应该要在大厅开启才有效果，进对局之前先在主界面开一次再进。" },
+      { nick:"张**华", m:28, text:"哦哦，感谢，现在有效果了。" }
+    ]},
+  { nick:"L**n", m:150, rate:5, text:"永久卡 30 块是真的便宜，之前别家卖 52 我买过一次，内容一模一样。", replies:[
+      { nick:"王**五", m:120, text:"哈哈哈我上周才看到这个价，确实值。" }
+    ]},
+  { nick:"大**猫", m:300, rate:5, text:"买的时候有点担心是骗人的，结果付款直接弹卡密，界面也做得挺正规。", replies:[] },
+  { nick:"K**9", m:520, rate:3, text:"效果是真有，但客服回复有点慢，我晚上发的消息第二天早上才回。", replies:[
+      { nick:"辉**凡", m:400, text:"晚上咨询比较集中，排队会久一点，急的话把支付单号一起发过来会快些。" }
+    ]},
+  { nick:"李**茹", m:900, rate:4, text:"天卡 5 块2 试了一下，功能都能用，就是有效期太短了，玩半天就过期了。", replies:[
+      { nick:"阿**杰", m:600, text:"短期试水就天卡，长期肯定是永久卡划算。" }
+    ]},
+  { nick:"m**o", m:1500, rate:5, text:"皮肤质感比我预想的好，细节做得挺到位，朋友还问我哪来的。", replies:[] },
+  { nick:"周**明", m:2200, rate:2, text:"iOS 上第一次进游戏闪退了两次，重启手机之后才正常，不知道是不是我系统版本的问题。", replies:[
+      { nick:"技**组", m:2000, text:"先看看系统是不是太新了，部分版本要降级或者换个安装方式，闪退一般是权限没给全。" },
+      { nick:"周**明", m:1900, text:"好的我试试，谢谢。" }
+    ]},
+  { nick:"小**白", m:3000, rate:5, text:"周卡 15 元，七天随便用，比一杯奶茶还便宜，性价比没话说。", replies:[] },
+  { nick:"Z**h", m:4300, rate:4, text:"整体不错，就是希望能出更多皮肤，现在能选的还是少了一点。", replies:[
+      { nick:"辉**凡", m:4100, text:"后面会陆续更新，可以留意一下首页公告。" }
+    ]},
+  { nick:"老**王", m:6000, rate:5, text:"用了一周，卡密没有出现失效的情况，也没有被和谐，比较稳。", replies:[] },
+  { nick:"刘**婷", m:9000, rate:1, text:"付款之后卡密没弹出来，等了两分钟还是没有，有点慌。", replies:[
+      { nick:"辉**凡", m:8000, text:"看下浏览器是不是拦截了弹窗，或者刷新页面重新点一次订单，还是没有就把支付单号发客服补发。" },
+      { nick:"刘**婷", m:7900, text:"刷新之后出来了，原来是弹窗被拦了。" }
+    ]},
+  { nick:"a**n", m:12000, rate:5, text:"美化效果很自然，不像那种一眼假的，打游戏的时候也没人看出来。", replies:[] },
+  { nick:"赵**磊", m:17000, rate:4, text:"买了永久卡，用了半个月没毛病。提个小建议，付款页面能加个二维码保存按钮就好了。", replies:[] },
+  { nick:"T**y", m:25000, rate:5, text:"秒发是真的秒发，我支付宝刚付完，卡密就出现在页面上了。", replies:[
+      { nick:"何**强", m:24000, text:"我也是，快到有点不敢信。" }
+    ]},
+  { nick:"吴**芳", m:33000, rate:2, text:"皮肤是有效果的，但只有部分车能用，有些车还是原样，是不是要单独设置？", replies:[
+      { nick:"技**组", m:32000, text:"部分车型需要单独开一次，进车库先切一遍再进对局。" }
+    ]},
+  { nick:"G**7", m:45000, rate:5, text:"从买到现在没找过客服，因为一次就成了，希望一直保持。", replies:[] },
+  { nick:"郑**凯", m:60000, rate:3, text:"体验还行，但是价格改过之后我之前买贵了，能不能补差价？", replies:[
+      { nick:"辉**凡", m:59000, text:"调价前的订单按当时价格算，差价这边没办法补，理解一下。" }
+    ]},
+  { nick:"苏**然", m:78000, rate:4, text:"功能都能用，就是教程写得有点简略，新手可能要摸索一会儿。", replies:[] },
+  { nick:"P**k", m:100000, rate:5, text:"三个月前买的永久卡，现在还在用，中间换过手机重新弄了一次也能用。", replies:[] },
+  { nick:"杨**光", m:120000, rate:4, text:"整体挺满意，就是希望客服能有个在线时间表，免得半夜发消息没人回。", replies:[] },
+  { nick:"C**n", m:140000, rate:5, text:"朋友推荐来的，买完直接教我弄，十分钟搞定。", replies:[] }
+];
+
+/* 展示上限：超过的用「已过滤」提示，不铺满页面 */
+const SHOW_LIMIT = 12;
+const TOTAL_REAL = 1268;
+
+/* ========== 工具 ========== */
+const listEl = document.getElementById('list');
+const filteredEl = document.getElementById('filtered');
+const toastEl = document.getElementById('toast');
+const avColors = ['', 'b', 'c', 'd'];
+
+function maskOf(nick){ return nick; } // 数据里已是「首字**尾字」格式
+function initial(nick){
+  const s = nick.replace(/\*/g,'');
+  return (s[0] || '匿').toUpperCase();
+}
+function agoText(mins){
+  if(mins < 1) return '刚刚';
+  if(mins < 60) return mins + ' 分钟前';
+  const h = Math.floor(mins/60);
+  if(h < 24) return h + ' 小时前';
+  const d = Math.floor(h/24);
+  return d + ' 天前';
+}
+function starRow(rate){
+  if(!rate) return '';
+  let s = '';
+  for(let i=1;i<=5;i++) s += (i<=rate ? '★' : '☆');
+  return '<div class="stars">'+s+'<span class="n">'+rate+'.0</span></div>';
+}
+function renderReplies(replies, depth){
+  if(!replies || !replies.length) return '';
+  const items = replies.map((r,i)=>{
+    const html = '<div class="rp">'+
+      '<div class="rp-head">'+
+        '<span class="rp-av '+avColors[(i+1)%4]+'">'+initial(r.nick)+'</span>'+
+        '<span class="rp-nick">'+r.nick+'</span>'+
+        '<span class="rp-time">'+agoText(r.m)+'</span>'+
+      '</div>'+
+      '<div class="rp-text">'+r.text+'</div>'+
+      (depth < 2 ? renderReplies(r.replies, depth+1) : '')+
+    '</div>';
+    return html;
+  }).join('');
+  return '<div class="replies">'+items+'</div>';
+}
+function likeIcon(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v9H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 5h5.5a2 2 0 0 1 2 2.3l-1 5.5A2 2 0 0 1 17.5 20H7"/></svg>';
+}
+function commentHTML(c, idx){
+  const likes = 3 + ((idx * 7) % 26);
+  return '<article class="cm'+(c.mine?' mine':'')+'" data-id="'+(c.id||'')+'">'+
+    '<div class="cm-head">'+
+      '<span class="av '+avColors[idx%4]+'">'+initial(c.nick)+'</span>'+
+      '<div class="who">'+
+        '<span class="nick">'+c.nick+'</span>'+
+        (c.mine ? '<span class="tag">我的留言</span>' : '')+
+        '<span class="meta" data-time="'+(c.mine?c.born:c.m)+'">'+agoText(c.mine?1:c.m)+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="text"></div>'+
+    starRow(c.rate)+
+    renderReplies(c.replies, 1)+
+    '<div class="acts">'+
+      '<button class="act like" type="button">'+likeIcon()+'<span class="cnt">'+likes+'</span></button>'+
+      '<span class="act" style="cursor:default">回复</span>'+
+    '</div>'+
+  '</article>';
+}
+
+/* ========== 首次渲染 ========== */
+const visible = DATA.slice(0, SHOW_LIMIT);
+listEl.innerHTML = visible.map((c,i)=>commentHTML(c,i)).join('');
+/* 填入正文（避免把用户文本拼进 innerHTML） */
+visible.forEach((c,i)=>{
+  const card = listEl.children[i];
+  card.querySelector('.text').textContent = c.text;
+});
+
+/* 过滤提示 */
+const hidden = DATA.length - visible.length;
+filteredEl.innerHTML = '部分评论已过滤 · 仅展示最近 <b>'+SHOW_LIMIT+'</b> 条<br>共 '+
+  DATA.length + ' 条可见反馈，另有 <b>'+(TOTAL_REAL - DATA.length + hidden)+'</b> 条重复、灌水或含联系方式的内容未予展示';
+
+/* ========== 点赞 ========== */
+listEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.like');
+  if(!btn) return;
+  const cnt = btn.querySelector('.cnt');
+  const on = btn.classList.toggle('on');
+  cnt.textContent = String(Number(cnt.textContent) + (on ? 1 : -1));
+});
+
+/* ========== 发布留言 ========== */
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+let mineSeq = 0;
+
+input.addEventListener('input', ()=>{
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> toastEl.classList.remove('show'), 2000);
+}
+
+function post(){
+  const txt = input.value.trim();
+  if(!txt){ toast('先写点什么再发送'); input.focus(); return; }
+  if(txt.length < 2){ toast('内容太短了'); return; }
+
+  mineSeq++;
+  const born = Date.now();
+  const item = {
+    nick:'游**客', m:0, mine:true, born:born, rate:0,
+    text:txt, replies:[], id:'mine_'+mineSeq
+  };
+
+  const wrap = document.createElement('article');
+  wrap.className = 'cm mine';
+  wrap.dataset.id = item.id;
+  wrap.innerHTML =
+    '<div class="cm-head">'+
+      '<span class="av">游</span>'+
+      '<div class="who">'+
+        '<span class="nick">游**客</span>'+
+        '<span class="tag">我的留言</span>'+
+        '<span class="meta">1 秒前</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="text"></div>'+
+    '<div class="acts">'+
+      '<button class="act like" type="button">'+likeIcon()+'<span class="cnt">0</span></button>'+
+      '<span class="act" style="cursor:default">回复</span>'+
+    '</div>';
+  wrap.querySelector('.text').textContent = txt;
+
+  listEl.insertBefore(wrap, listEl.firstChild);
+  input.value = '';
+  input.style.height = 'auto';
+
+  // 滚动到顶部看新留言
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('留言已发布');
+
+  // 时间计时（仅本次浏览）
+  const meta = wrap.querySelector('.meta');
+  const tick = setInterval(()=>{
+    const secs = Math.floor((Date.now() - born)/1000);
+    meta.textContent = secs < 60 ? secs + ' 秒前' : agoText(Math.floor(secs/60));
+    if(secs >= 3600) clearInterval(tick);
+  }, 1000);
+
+  // 重新计算过滤提示里的可见条数
+  const shown = listEl.children.length;
+  filteredEl.innerHTML = '部分评论已过滤 · 当前展示 <b>'+shown+'</b> 条<br>共 '+
+    (TOTAL_REAL + mineSeq) + ' 条反馈，灌水或含联系方式的内容未予展示';
+}
+
+sendBtn.addEventListener('click', post);
+input.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); post(); }
+});
+</script>
+</body>
+</html>

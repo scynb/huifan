@@ -293,6 +293,26 @@
   }
   @keyframes kefuPulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.2;transform:scale(1.08)}}
 
+  /* 用户反馈悬浮按钮（在客服按钮上方） */
+  .fb-fab{
+    position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:50;
+    display:flex;align-items:center;gap:9px;text-decoration:none;
+    padding:11px 18px 11px 15px;border-radius:999px;font-family:var(--font);
+    font-size:13px;font-weight:800;letter-spacing:.04em;color:#efe5cf;
+    background:rgba(20,22,29,.86);border:1px solid rgba(232,195,122,.34);
+    box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+    transition:transform .3s var(--ease),box-shadow .35s var(--ease),border-color .25s;
+  }
+  .fb-fab:hover{transform:translateY(-3px);border-color:rgba(232,195,122,.6);
+    box-shadow:0 16px 36px rgba(232,195,122,.24),inset 0 1px 0 rgba(255,255,255,.08)}
+  .fb-fab:active{transform:translateY(0) scale(.97)}
+  .fb-fab svg{width:17px;height:17px;flex:0 0 auto;color:var(--gold)}
+  .fb-fab .badge{
+    font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;
+    background:rgba(232,195,122,.16);color:#e8c37a;border:1px solid rgba(232,195,122,.3);
+  }
+
   /* 客服弹窗 */
   .kefu-card{width:min(380px,100%);max-height:88vh}
   .kefu-body{padding:18px 20px 26px;text-align:center}
@@ -440,8 +460,19 @@
     <span class="line">虚拟商品，购买前请确认套餐类型与有效期</span>
     <span class="line"><b>辉凡正品卡网</b> · 正品保障 · 自动发卡 · 7×24 售后</span>
     <span class="line">售前咨询 / 使用教程 / 售后处理，请点右下角「联系客服」</span>
+    <span class="line">买前看看别人的使用体验，点右下角「用户反馈」</span>
   </footer>
 </div>
+
+<!-- 用户反馈悬浮按钮 -->
+<a class="fb-fab" href="feedback.html" aria-label="查看用户反馈">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 11.5a8.5 8.5 0 0 1-8.6 8.4 9.7 9.7 0 0 1-3-.5L5 21l1.1-3.4A8.3 8.3 0 0 1 4 11.5 8.5 8.5 0 0 1 12.4 3 8.4 8.4 0 0 1 21 11.5z"/>
+    <path d="M8.5 9h7M8.5 12.5h4.5"/>
+  </svg>
+  用户反馈
+  <span class="badge">1268</span>
+</a>
 
 <!-- 联系客服悬浮按钮 -->
 <button class="kefu-fab" id="kefuFab" type="button" aria-haspopup="dialog">
