@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>退款申请 · 辉凡正品卡网</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#08090d;
+    --card:#14151b;
+    --card2:#0d0e13;
+    --line:rgba(255,255,255,.09);
+    --gold:#e8c37a;
+    --gold2:#cfa05a;
+    --txt:#eef0f6;
+    --sub:#9a9dab;
+    --dim:#6f7280;
+    --red:#ff5a5f;
+    --font:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(232,195,122,.10), transparent 70%),
+      radial-gradient(800px 480px at 100% 0%, rgba(88,120,255,.10), transparent 70%),
+      var(--bg);
+    padding:34px 18px 60px;
+  }
+  .wrap{width:100%;max-width:600px;margin:0 auto}
+
+  /* 头部 */
+  .head{display:flex;align-items:center;gap:13px;margin-bottom:26px}
+  .mark{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    font-weight:900;font-size:19px;color:#1a1206;
+    background:linear-gradient(135deg,#ffe6a6,#e8c37a 55%,#bd8a3f);
+    box-shadow:0 12px 28px rgba(232,195,122,.28);
+  }
+  .brand-name{font-size:16px;font-weight:800;letter-spacing:.04em}
+  .brand-sub{display:block;font-size:10px;color:var(--dim);letter-spacing:.22em;margin-top:5px;text-transform:uppercase}
+
+  .title{font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.04em;line-height:1.25}
+  .title em{font-style:normal;background:linear-gradient(100deg,#ffe6a6,#e8c37a,#cfa05a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lead{margin-top:12px;font-size:13px;line-height:1.95;color:var(--sub)}
+
+  /* 表单卡片 */
+  .form{
+    margin-top:24px;padding:22px 20px 24px;border-radius:22px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,#15161d,#0b0c11);
+    box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .field{margin-bottom:20px}
+  .label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#d9dce6;margin-bottom:10px;letter-spacing:.02em}
+  .label .idx{
+    width:18px;height:18px;border-radius:6px;display:grid;place-items:center;
+    font-size:10.5px;font-weight:800;color:#f3e2bc;background:rgba(232,195,122,.14);
+    border:1px solid rgba(232,195,122,.28);
+  }
+  .label .opt{font-size:11px;font-weight:400;color:var(--dim);margin-left:auto}
+
+  input[type=text],input[type=tel]{
+    width:100%;height:50px;padding:0 15px;border-radius:14px;
+    background:#0a0b10;border:1px solid rgba(255,255,255,.10);
+    color:var(--txt);font-size:14px;font-family:var(--font);letter-spacing:.02em;
+    outline:none;transition:border-color .25s,box-shadow .3s,background .25s;
+  }
+  input::placeholder{color:#5c6070}
+  input:focus{border-color:rgba(232,195,122,.55);box-shadow:0 0 0 3px rgba(232,195,122,.12);background:#0c0d13}
+
+  /* 分段选择 */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg-item{
+    position:relative;cursor:pointer;border-radius:14px;padding:13px 14px;
+    border:1px solid rgba(255,255,255,.10);background:#0a0b10;
+    display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:#b9bcc8;
+    transition:all .28s cubic-bezier(.22,.8,.3,1);user-select:none;
+  }
+  .seg-item svg{width:18px;height:18px;flex:0 0 auto;opacity:.8}
+  .seg-item:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+  .seg-item.on{
+    color:#fff;border-color:rgba(232,195,122,.5);
+    background:linear-gradient(135deg,rgba(232,195,122,.20),rgba(232,195,122,.06));
+    box-shadow:0 10px 26px rgba(232,195,122,.16);
+  }
+  .seg-item.on svg{opacity:1;color:var(--gold)}
+  .seg-item .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25;margin-left:auto}
+  .seg-item.on .dot{opacity:1;background:var(--gold)}
+
+  /* 退款方式展开 */
+  .expand{
+    border:1px solid rgba(255,255,255,.10);border-radius:16px;background:#0a0b10;overflow:hidden;
+    transition:border-color .25s;
+  }
+  .expand.open{border-color:rgba(232,195,122,.35)}
+  .expand-head{
+    display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;user-select:none;
+  }
+  .expand-head .txt{font-size:13.5px;color:#c3c6d2;font-weight:600}
+  .expand-head .val{margin-left:auto;font-size:12.5px;color:var(--gold);font-weight:700;max-width:45%;text-align:right}
+  .expand-head .arw{width:18px;height:18px;color:#8b8e9c;transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+  .expand.open .expand-head .arw{transform:rotate(180deg)}
+  .expand-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.22,.8,.3,1),opacity .3s;opacity:0}
+  .expand.open .expand-body{max-height:420px;opacity:1}
+  .options{padding:4px 12px 12px;display:grid;gap:8px}
+  .opt-row{
+    display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.08);background:#0e0f15;cursor:pointer;user-select:none;
+    font-size:13px;color:#b4b7c4;transition:all .25s;
+  }
+  .opt-row:hover{border-color:rgba(255,255,255,.2)}
+  .opt-row.on{border-color:rgba(232,195,122,.45);background:rgba(232,195,122,.10);color:#fff}
+  .opt-row .radio{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.24);display:grid;place-items:center;flex:0 0 auto}
+  .opt-row.on .radio{border-color:var(--gold)}
+  .opt-row.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+  /* 上传 */
+  .upload-box{margin:2px 12px 14px;display:none;animation:fadeUp .3s ease}
+  .upload-box.show{display:block}
+  .upload-btn{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+    height:52px;border-radius:13px;border:1px dashed rgba(232,195,122,.42);
+    background:rgba(232,195,122,.06);color:#e6cd97;font-size:13px;font-weight:700;font-family:var(--font);
+    transition:.25s;
+  }
+  .upload-btn:hover{background:rgba(232,195,122,.12);border-color:rgba(232,195,122,.62)}
+  .upload-btn svg{width:18px;height:18px}
+  .upload-hint{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.7}
+  .preview{
+    position:relative;margin-top:10px;display:none;border-radius:14px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);background:#fff;aspect-ratio:1/1;max-width:200px;
+  }
+  .preview.show{display:block}
+  .preview img{width:100%;height:100%;object-fit:contain;display:block}
+  .preview .del{
+    position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(12,13,18,.86);color:#fff;font-size:13px;display:grid;place-items:center;
+  }
+
+  /* 提交按钮 */
+  .submit{
+    width:100%;height:56px;margin-top:6px;border:none;border-radius:16px;cursor:pointer;
+    font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:.06em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe6a6,#e8c37a 52%,#c79447);
+    box-shadow:0 16px 38px rgba(232,195,122,.30);
+    transition:transform .28s cubic-bezier(.22,.8,.3,1),box-shadow .3s,filter .25s;
+  }
+  .submit:hover{transform:translateY(-2px);box-shadow:0 22px 46px rgba(232,195,122,.42)}
+  .submit:active{transform:translateY(0) scale(.985)}
+  .tip{margin-top:14px;font-size:11.5px;line-height:1.8;color:var(--dim);text-align:center}
+
+  /* 提交结果 */
+  .record{
+    margin-top:22px;border-radius:20px;border:1px solid rgba(232,195,122,.22);
+    background:linear-gradient(180deg,rgba(232,195,122,.07),rgba(255,255,255,.02));
+    padding:18px 18px 20px;display:none;animation:fadeUp .45s cubic-bezier(.22,.8,.3,1);
+  }
+  .record.show{display:block}
+  .record-head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .record-head .ok{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(62,213,155,.16);border:1px solid rgba(62,213,155,.45);color:#3ed59b;font-size:12px;font-weight:900;
+  }
+  .record-head h3{font-size:14px;font-weight:800;letter-spacing:.02em}
+  .record-head .time{margin-left:auto;font-size:11px;color:var(--dim)}
+  .kv{display:grid;grid-template-columns:92px 1fr;gap:9px 12px;font-size:12.5px;line-height:1.7}
+  .kv .k{color:var(--dim)}
+  .kv .v{color:#dfe3ee;word-break:break-all}
+  .kv .v.gold{color:var(--gold);font-weight:700}
+  .record-qr{margin-top:12px;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--sub)}
+  .record-qr img{width:64px;height:64px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid rgba(255,255,255,.14)}
+
+  /* 浮动提示 */
+  .toast{
+    position:fixed;left:50%;top:24px;transform:translate(-50%,-18px);z-index:90;
+    padding:14px 24px;border-radius:999px;font-size:13.5px;font-weight:700;letter-spacing:.02em;
+    color:#fff;background:rgba(18,20,27,.94);border:1px solid rgba(62,213,155,.42);
+    box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 30px rgba(62,213,155,.16);
+    opacity:0;pointer-events:none;white-space:nowrap;
+    transition:opacity .5s ease,transform .55s cubic-bezier(.22,.8,.3,1);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast .okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ed59b;margin-right:9px;vertical-align:-1px}
+
+  .foot{margin-top:28px;text-align:center;font-size:11px;line-height:1.9;color:#5d6070}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  @media (max-width:400px){
+    body{padding:24px 14px 48px}
+    .form{padding:18px 16px 22px}
+    .kv{grid-template-columns:80px 1fr;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 头部 ===== -->
+  <header class="head">
+    <div class="mark">辉</div>
+    <div>
+      <span class="brand-name">辉凡正品卡网</span>
+      <span class="brand-sub">Refund Center</span>
+    </div>
+  </header>
+
+  <h1 class="title">退款<em>申请</em></h1>
+  <p class="lead">请如实填写下方信息，提交后由人工客服核对订单。信息越完整，处理越快；提交后页面会保留本次填写内容，请勿重复提交。</p>
+
+  <!-- ===== 表单 ===== -->
+  <section class="form" id="form">
+    <!-- 1 卡密 -->
+    <div class="field">
+      <div class="label"><span class="idx">1</span>购买卡密<span class="opt">必填</span></div>
+      <input type="text" id="cardNo" placeholder="请输入购买后获得的卡密（完整复制粘贴）" autocomplete="off">
+    </div>
+
+    <!-- 2 支付方式 -->
+    <div class="field">
+      <div class="label"><span class="idx">2</span>支付方式<span class="opt">必选</span></div>
+      <div class="seg" id="paySeg">
+        <div class="seg-item" data-pay="支付宝" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+          支付宝
+          <span class="dot"></span>
+        </div>
+        <div class="seg-item" data-pay="微信" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9.6 9.6 0 0 1-3-.5L5 21l1.1-3.4A8.2 8.2 0 0 1 4 11.5 8.4 8.4 0 0 1 8.5-8.3 8.4 8.4 0 0 1 8.5 8.3z"/></svg>
+          微信
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 退款方式 -->
+    <div class="field">
+      <div class="label"><span class="idx">3</span>退款方式<span class="opt">点击展开选择</span></div>
+      <div class="expand" id="refundExpand">
+        <div class="expand-head" id="expandHead" role="button" tabindex="0" aria-expanded="false">
+          <span class="txt">选择退款到账方式</span>
+          <span class="val" id="refundVal">未选择</span>
+          <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="expand-body">
+          <div class="options" id="refundOptions">
+            <div class="opt-row on" data-refund="原路返还"><span class="radio"></span>原路返还（退回原支付账户）</div>
+            <div class="opt-row" data-refund="支付宝收款"><span class="radio"></span>支付宝收款</div>
+            <div class="opt-row" data-refund="微信收款"><span class="radio"></span>微信收款</div>
+          </div>
+
+          <div class="upload-box" id="uploadBox">
+            <div class="upload-btn" id="uploadBtn" role="button" tabindex="0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              上传收款码截图
+            </div>
+            <div class="upload-hint" id="uploadHint">请上传本人支付宝 / 微信的收款码截图，用于核对退款到账账户。</div>
+            <div class="preview" id="preview">
+              <img id="previewImg" alt="收款码预览">
+              <button class="del" id="delImg" type="button">✕</button>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" hidden>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 客服工号 -->
+    <div class="field">
+      <div class="label"><span class="idx">4</span>退款客服工号<span class="opt">必填</span></div>
+      <input type="text" id="staffNo" placeholder="请输入对接客服的工号（如 A108）" autocomplete="off">
+    </div>
+
+    <button class="submit" id="submitBtn" type="button">提交退款申请</button>
+    <p class="tip">提交后请保持页面，审核结果由客服通过你预留的联系方式通知</p>
+  </section>
+
+  <!-- ===== 提交结果 ===== -->
+  <section class="record" id="record">
+    <div class="record-head">
+      <span class="ok">✓</span>
+      <h3>已提交，等待人工审核</h3>
+      <span class="time" id="recordTime"></span>
+    </div>
+    <div class="kv">
+      <span class="k">购买卡密</span><span class="v" id="rCard">—</span>
+      <span class="k">支付方式</span><span class="v" id="rPay">—</span>
+      <span class="k">退款方式</span><span class="v gold" id="rRefund">—</span>
+      <span class="k">客服工号</span><span class="v" id="rStaff">—</span>
+    </div>
+    <div class="record-qr" id="recordQr">
+      <img id="rQrImg" alt="收款码">
+      <span>收款码截图已上传</span>
+    </div>
+  </section>
+
+  <footer class="foot">辉凡正品卡网 · 退款中心<br>虚拟商品一经使用不支持退款，退款结果以人工审核为准</footer>
+</div>
+
+<div class="toast" id="toast"><span class="okdot"></span>提交成功，请耐心等待退款</div>
+
+<script>
+/* ================= 状态 ================= */
+const state = {
+  pay: null,
+  refund: '原路返还',
+  image: null,      // dataURL
+  submitted: false
+};
+
+const $ = (id)=>document.getElementById(id);
+const cardNo = $('cardNo');
+const staffNo = $('staffNo');
+const paySeg = $('paySeg');
+const expand = $('refundExpand');
+const expandHead = $('expandHead');
+const refundVal = $('refundVal');
+const refundOptions = $('refundOptions');
+const uploadBox = $('uploadBox');
+const uploadBtn = $('uploadBtn');
+const fileInput = $('fileInput');
+const preview = $('preview');
+const previewImg = $('previewImg');
+const toastEl = $('toast');
+
+/* ================= 浮动提示 ================= */
+let toastTimer = null;
+function toast(msg){
+  if(msg) toastEl.innerHTML = '<span class="okdot"></span>' + msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 2600);
+}
+
+/* ================= 支付方式 ================= */
+paySeg.addEventListener('click', (e)=>{
+  const item = e.target.closest('.seg-item');
+  if(!item) return;
+  paySeg.querySelectorAll('.seg-item').forEach(el=>el.classList.remove('on'));
+  item.classList.add('on');
+  state.pay = item.dataset.pay;
+});
+
+/* ================= 展开退款方式 ================= */
+function toggleExpand(force){
+  const open = force === undefined ? !expand.classList.contains('open') : force;
+  expand.classList.toggle('open', open);
+  expandHead.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+expandHead.addEventListener('click', ()=>toggleExpand());
+expandHead.addEventListener('keydown', (e)=>{
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggleExpand(); }
+});
+
+/* ================= 选择退款方式 ================= */
+refundOptions.addEventListener('click', (e)=>{
+  const row = e.target.closest('.opt-row');
+  if(!row) return;
+  refundOptions.querySelectorAll('.opt-row').forEach(el=>el.classList.remove('on'));
+  row.classList.add('on');
+  state.refund = row.dataset.refund;
+  refundVal.textContent = row.dataset.refund;
+
+  // 支付宝/微信收款 → 需要上传收款码
+  const needUpload = state.refund !== '原路返还';
+  uploadBox.classList.toggle('show', needUpload);
+  if(!needUpload){ clearImage(); }
+  // 选中后自动收起
+  if(needUpload){ toggleExpand(true); }
+});
+
+/* ================= 上传图片 ================= */
+function clearImage(){
+  state.image = null;
+  fileInput.value = '';
+  preview.classList.remove('show');
+  previewImg.removeAttribute('src');
+}
+
+uploadBtn.addEventListener('click', ()=> fileInput.click());
+uploadBtn.addEventListener('keydown', (e)=>{
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); fileInput.click(); }
+});
+
+fileInput.addEventListener('change', ()=>{
+  const f = fileInput.files && fileInput.files[0];
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ toast('请上传图片文件'); return; }
+  if(f.size > 8 * 1024 * 1024){ toast('图片不要超过 8MB'); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    state.image = reader.result;
+    previewImg.src = state.image;
+    preview.classList.add('show');
+    toast('收款码已上传');
+  };
+  reader.readAsDataURL(f);
+});
+
+$('delImg').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  clearImage();
+  toast('已移除收款码');
+});
+
+/* ================= 校验 ================= */
+function validate(){
+  const card = cardNo.value.trim();
+  if(!card){ toast('请填写购买卡密'); cardNo.focus(); return false; }
+  if(card.length < 4){ toast('卡密格式不正确，请完整复制'); cardNo.focus(); return false; }
+  if(!state.pay){ toast('请选择支付方式'); return false; }
+  if(!state.refund){ toast('请选择退款方式'); return false; }
+  if(state.refund !== '原路返还' && !state.image){ toast('请上传收款码截图'); return false; }
+  const staff = staffNo.value.trim();
+  if(!staff){ toast('请填写客服工号'); staffNo.focus(); return false; }
+  return true;
+}
+
+/* ================= 提交 ================= */
+$('submitBtn').addEventListener('click', ()=>{
+  if(!validate()) return;
+
+  // 写入结果区（不清空输入）
+  $('rCard').textContent = cardNo.value.trim();
+  $('rPay').textContent = state.pay;
+  $('rRefund').textContent = state.refund;
+  $('rStaff').textContent = staffNo.value.trim();
+
+  const qrWrap = $('recordQr');
+  if(state.image){
+    $('rQrImg').src = state.image;
+    qrWrap.style.display = 'flex';
+  }else{
+    qrWrap.style.display = 'none';
+  }
+
+  const now = new Date();
+  const pad = (n)=> String(n).padStart(2,'0');
+  $('recordTime').textContent = `${now.getMonth()+1}/${now.getDate()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  $('record').classList.add('show');
+  toast('提交成功，请耐心等待退款');
+  state.submitted = true;
+
+  // 轻滚动到结果区
+  setTimeout(()=>{
+    $('record').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 320);
+});
+
+/* 输入时若已提交，提示信息同步（保留已填内容，不清空） */
+[cardNo, staffNo].forEach(el=>{
+  el.addEventListener('input', ()=>{
+    if(!state.submitted) return;
+    $('rCard').textContent = cardNo.value.trim() || '—';
+    $('rStaff').textContent = staffNo.value.trim() || '—';
+  });
+});
+</script>
+</body>
+</html>
