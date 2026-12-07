@@ -102,6 +102,38 @@
     opacity:0;animation:rise .9s var(--ease) .34s forwards;
   }
 
+  /* 首页 LK 最新版入口按钮 */
+  .lk-entry{
+    display:inline-flex;align-items:center;gap:11px;margin:24px auto 0;
+    padding:13px 26px 13px 14px;border-radius:999px;
+    text-decoration:none;font-family:var(--font);
+    font-size:15px;font-weight:900;letter-spacing:.05em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe089,#e0a44c 55%,#c98730);
+    box-shadow:0 14px 36px rgba(224,164,76,.38), 0 0 0 1px rgba(255,255,255,.32) inset;
+    position:relative;overflow:hidden;
+    opacity:0;transform:translateY(16px);
+    animation:rise .85s var(--ease) .42s forwards;
+    transition:transform .3s var(--ease),box-shadow .35s var(--ease);
+  }
+  .lk-entry:hover{transform:translateY(-3px);box-shadow:0 20px 46px rgba(224,164,76,.52), 0 0 0 1px rgba(255,255,255,.4) inset}
+  .lk-entry:active{transform:translateY(0) scale(.975)}
+  .lk-entry .lk-ico{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.5);
+    font-size:12.5px;font-weight:900;letter-spacing:.5px;color:#241a06;
+  }
+  .lk-entry .lk-new{
+    flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.08em;
+    padding:3px 8px;border-radius:999px;color:#fff0c9;
+    background:linear-gradient(135deg,#c98730,#a06a22);border:1px solid rgba(255,255,255,.32);
+  }
+  .lk-entry .arrow{flex:0 0 auto;display:grid;place-items:center;opacity:.75}
+  .lk-entry .arrow svg{width:15px;height:15px}
+  .lk-entry .halo2{
+    position:absolute;inset:-6px;border-radius:999px;border:1px solid rgba(255,215,140,.5);
+    animation:kefuPulse 2.6s ease-in-out infinite;pointer-events:none;
+  }
+
   /* 套餐 */
   .section-head{
     display:flex;align-items:baseline;justify-content:space-between;gap:12px;
@@ -389,6 +421,15 @@
     <div class="eyebrow"><i class="dot"></i>官方授权 · 全程自动发卡</div>
     <h1>辉凡正品卡网</h1>
     <p class="sub">选择适合你的套餐，付款成功后系统自动发放卡密，无需等待人工审核。所有卡密均来自官方渠道，支持激活验证。</p>
+    <a class="lk-entry" href="lk.html" aria-label="获取 LK 最新版 3.0">
+      <span class="halo2"></span>
+      <span class="lk-ico">LK</span>
+      <span>获取LK最新版</span>
+      <span class="lk-new">v3.0 已发布</span>
+      <span class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
   </section>
 
   <!-- 套餐 -->
