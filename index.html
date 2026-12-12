@@ -1101,7 +1101,7 @@ function resetRedeemForm(){
   upBox.classList.remove('filled');
   ['errOrder','errVer','errFile'].forEach(id=>showErr(id,''));
 }
-function openRedeem(){
+async function openRedeem(){
   resetRedeemForm();
   redeemModal.classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -1116,7 +1116,17 @@ function openRedeem(){
     ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='云端库存'; });
     return;
   }
-  // 人工兜底模式（WORKER_URL 为空且公开卡密库已撤下）：明确引导联系客服
+  // 同目录 txt 卡密库方案：读到卡就自动发卡
+  let bank = null;
+  try{ bank = await loadKeyBank(); }catch(e){}
+  const total = bank ? ((bank['1.0']||[]).length + (bank['3.0']||[]).length) : 0;
+  if(total > 0){
+    if(manualTip) manualTip.style.display = 'none';
+    if(doBtn) doBtn.textContent = '立即兑换';
+    refreshStock(bank);
+    return;
+  }
+  // 人工兜底模式（卡密库为空）：明确引导联系客服
   if(manualTip) manualTip.style.display = 'block';
   if(doBtn) doBtn.textContent = '提交兑换申请';
   if(stockLine) stockLine.style.display = 'none';
@@ -1241,9 +1251,17 @@ doRedeem.addEventListener('click', async ()=>{
     if(WORKER_URL){
       await redeemViaWorker(order, redeemState.ver);
     }else{
-      // 人工兜底模式：公开卡密库已撤下，不做本机发卡，引导客服核对收款后手动发
-      const verName = redeemState.ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
-      showErr('errOrder', '申请已记录：请点页面右下角「联系客服」，发送订单号 ' + order.slice(0,4) + '****' + order.slice(-4) + ' 和支付截图，客服核对后立即发【' + verName + '】卡密。');
+      // 本地 txt 卡密库方案：选 LK 发 [1.0] 的卡，选 LK 最新版发 [3.0] 的卡
+      let bank = null;
+      try{ bank = await loadKeyBank(); }catch(e){}
+      const total = bank ? ((bank['1.0']||[]).length + (bank['3.0']||[]).length) : 0;
+      if(total > 0){
+        await redeemViaTxt(order, redeemState.ver);
+      }else{
+        // 卡密库为空时退回人工：引导联系客服核对收款后发卡
+        const verName = redeemState.ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
+        showErr('errOrder', '申请已记录：请点页面右下角「联系客服」，发送订单号 ' + order.slice(0,4) + '****' + order.slice(-4) + ' 和支付截图，客服核对后立即发【' + verName + '】卡密。');
+      }
     }
   }catch(err){
     alert('兑换失败：' + err.message + '\n请检查网络后重试，或联系客服人工发放。');
