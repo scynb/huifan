@@ -823,6 +823,12 @@ const PAY_CONFIG = {
   contact: ""
 };
 
+/* ========== 云端发卡后端（Cloudflare Worker）==========
+   部署好 Worker 后，把形如 https://kami.xxxx.workers.dev 的地址填到下面引号里，
+   网页就会走云端：全局去重、发一张少一张、买家看不到卡密库。
+   留空 "" 时，自动回退到同目录 keys.txt 的临时本机方案。 */
+const WORKER_URL = "";
+
 /* ========== 状态 ========== */
 const state = { selected: null, agreed: false };
 
@@ -1090,7 +1096,14 @@ function openRedeem(){
   resetRedeemForm();
   redeemModal.classList.add('show');
   document.body.style.overflow = 'hidden';
-  // 异步加载卡密库并刷新库存显示（失败不阻塞，兑换时还会再加载）
+  const stockLine = document.getElementById('stockLine');
+  if(WORKER_URL){
+    // 云端模式：库存以后端 KV 为准，不显示本机库存/重置
+    if(stockLine) stockLine.style.display = 'none';
+    ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='云端库存'; });
+    return;
+  }
+  // txt 模式：异步加载卡密库并刷新库存显示（失败不阻塞，兑换时还会再加载）
   loadKeyBank().then(refreshStock).catch(()=>{
     ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='库存暂不可读'; });
   });
@@ -1148,6 +1161,56 @@ proofFile.addEventListener('change', ()=>{
   reader.readAsDataURL(f);
 });
 
+/* 兑换成功后统一展示 */
+function showRedeemResult(card, ver, order){
+  document.getElementById('rsKey').textContent = card;
+  document.getElementById('rsVer').textContent = ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
+  document.getElementById('rsOrder').textContent = order.slice(0,4) + '****' + order.slice(-4);
+  redeemForm.style.display = 'none';
+  redeemResult.style.display = 'block';
+}
+
+/* 云端 Worker 兑换：全局去重、发一张少一张 */
+async function redeemViaWorker(order, ver){
+  const resp = await fetch(WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: order, version: ver, proof: redeemState.file ? redeemState.file.name : '' })
+  });
+  let data = {};
+  try{ data = await resp.json(); }catch(e){}
+  if(resp.ok && data.ok && data.card){
+    showRedeemResult(data.card, ver, order);
+    return true;
+  }
+  // 409 重复订单等：把后端返回的原因显示在单号下方
+  showErr('errOrder', data.msg || ('兑换失败（' + resp.status + '），请稍后重试或联系客服'));
+  return false;
+}
+
+/* 本地 txt 临时方案兑换 */
+async function redeemViaTxt(order, ver){
+  const bank = await loadKeyBank();
+  const pool = bank[ver] || [];
+  if(!pool.length){ alert('该版本卡密库为空，请联系客服人工发放'); return false; }
+  const recKey = order + '|' + ver;
+  const records = getRecords();
+  let key = records[recKey];
+  if(!key){
+    key = pickNextCard(pool, records, ver);
+    if(!key){
+      // 本机测试记录已把该版本卡全部标记发过（常见于卖家反复测试）：
+      // 不卡死，回退为按订单号稳定取一张，保证每次都能弹出卡密。
+      key = pool[hashStr(recKey) % pool.length];
+    }
+    records[recKey] = key;
+    saveRecords(records);
+    refreshStock(bank);
+  }
+  showRedeemResult(key, ver, order);
+  return true;
+}
+
 /* 立即兑换 */
 doRedeem.addEventListener('click', async ()=>{
   const order = orderNoEl.value.trim();
@@ -1161,30 +1224,13 @@ doRedeem.addEventListener('click', async ()=>{
   const oldTxt = doRedeem.textContent;
   doRedeem.textContent = '正在兑换...';
   try{
-    const bank = await loadKeyBank();
-    const pool = bank[redeemState.ver] || [];
-    if(!pool.length){ alert('该版本卡密库为空，请联系客服人工发放'); return; }
-    const recKey = order + '|' + redeemState.ver;
-    const records = getRecords();
-    let key = records[recKey];
-    if(!key){
-      key = pickNextCard(pool, records, redeemState.ver);
-      if(!key){
-        // 本机测试记录已把该版本卡全部标记发过（常见于卖家反复测试）：
-        // 不卡死，回退为按订单号稳定取一张，保证每次都能弹出卡密。
-        key = pool[hashStr(recKey) % pool.length];
-      }
-      records[recKey] = key;
-      saveRecords(records);
-      refreshStock(bank);
+    if(WORKER_URL){
+      await redeemViaWorker(order, redeemState.ver);
+    }else{
+      await redeemViaTxt(order, redeemState.ver);
     }
-    document.getElementById('rsKey').textContent = key;
-    document.getElementById('rsVer').textContent = redeemState.ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
-    document.getElementById('rsOrder').textContent = order.slice(0,4) + '****' + order.slice(-4);
-    redeemForm.style.display = 'none';
-    redeemResult.style.display = 'block';
   }catch(err){
-    alert('卡密库读取失败：' + err.message + '\n请检查网络后重试，或联系客服人工发放。');
+    alert('兑换失败：' + err.message + '\n请检查网络后重试，或联系客服人工发放。');
   }finally{
     doRedeem.disabled = false;
     doRedeem.textContent = oldTxt;
