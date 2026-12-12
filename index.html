@@ -432,6 +432,12 @@
   .vo-name{display:block;font-size:14px;font-weight:800;color:#f0ecE4;letter-spacing:.02em}
   .vo-sub{display:block;font-size:11px;color:#9a9dab;margin-top:4px;letter-spacing:.04em}
   .ver-opt.active .vo-sub{color:#e8c37a}
+  .vo-stock{display:block;font-size:10.5px;color:#7f8392;margin-top:5px;letter-spacing:.03em}
+  .ver-opt.active .vo-stock{color:#c9b485}
+  .ver-opt.empty{opacity:.45;cursor:not-allowed}
+  .stock-line{display:flex;justify-content:space-between;align-items:center;margin:2px 0 0;font-size:11px;color:#8e919f}
+  .stock-line b{color:#e8c37a;font-weight:700}
+  .stock-warn{color:#ff8a8e !important}
 
   .up-box{
     position:relative;width:100%;height:104px;border-radius:12px;cursor:pointer;overflow:hidden;
@@ -745,9 +751,9 @@
 
       <!-- 表单视图 -->
       <div id="redeemForm">
-        <label class="f-label" for="orderNo">1. 输入微信支付单号</label>
-        <input class="f-input" id="orderNo" type="text" inputmode="numeric" autocomplete="off"
-               placeholder="微信「服务-钱包-账单」点开该笔，复制交易单号">
+        <label class="f-label" for="orderNo">1. 输入支付订单编号</label>
+        <input class="f-input" id="orderNo" type="text" inputmode="text" autocomplete="off"
+               placeholder="打开微信账单，点开该笔付款，复制订单编号粘贴到这里">
         <div class="f-err" id="errOrder"></div>
 
         <label class="f-label">2. 选择软件版本</label>
@@ -755,13 +761,19 @@
           <div class="ver-opt" data-ver="1.0" role="button" tabindex="0">
             <span class="vo-name">LK 1.0</span>
             <span class="vo-sub">经典版</span>
+            <span class="vo-stock" id="stock10">库存读取中…</span>
           </div>
           <div class="ver-opt" data-ver="3.0" role="button" tabindex="0">
             <span class="vo-name">LK 3.0</span>
             <span class="vo-sub">最新版</span>
+            <span class="vo-stock" id="stock30">库存读取中…</span>
           </div>
         </div>
         <div class="f-err" id="errVer"></div>
+        <div class="stock-line" id="stockLine" style="display:none">
+          <span>本设备已兑换记录：<b id="usedCount">0</b> 单</span>
+          <span id="stockHint">卡密按顺序发放，发完即止</span>
+        </div>
 
         <label class="f-label">3. 上传支付凭证（从相册选择）</label>
         <div class="up-box" id="upBox" role="button" tabindex="0">
@@ -773,9 +785,9 @@
 
         <button class="redeem-btn" id="doRedeem" type="button">立即兑换</button>
         <p class="redeem-note">
-          ① 请填微信账单里的「交易单号」，不是商户单号；<br>
-          ② 截图仅在本机预览，不会上传服务器；<br>
-          ③ 同一单号 + 同一版本重复提交，只会返回同一张卡密。
+          ① 订单编号在微信账单详情里，复制整串粘贴即可（交易单号、商户单号都可以）；<br>
+          ② 支付截图仅在本机预览，不会上传服务器；<br>
+          ③ 同一订单编号 + 同一版本重复提交，只会返回同一张卡密。
         </p>
       </div>
 
@@ -1000,37 +1012,53 @@ async function loadKeyBank(){
   return bank;
 }
 
-/* 单号 -> 稳定下标：同一单号+版本永远取同一张卡密 */
-function hashStr(s){
-  let h = 5381;
-  for(let i=0;i<s.length;i++){ h = ((h<<5) + h + s.charCodeAt(i)) | 0; }
-  return Math.abs(h);
+/* ===== 临时 txt 方案：顺序发放 + 本机去重 =====
+   说明：卡密库 keys.txt 对所有访客公开（F12 可看），去重记录只存在当前浏览器。
+   同一「单号+版本」在本机永远返回同一张；新单号按 keys.txt 顺序取第一张未在本机发过的卡。
+   换设备/清缓存会失效，正式运营请换 Cloudflare Workers+KV 后端。 */
+function getIssuedSet(records, ver){
+  const set = new Set();
+  Object.keys(records).forEach(k=>{
+    if(k.endsWith('|'+ver) && records[k]) set.add(records[k]);
+  });
+  return set;
+}
+function pickNextCard(pool, records, ver){
+  const issued = getIssuedSet(records, ver);
+  for(const card of pool){
+    if(!issued.has(card)) return card;   // 按文件顺序，跳过本机已发
+  }
+  return null; // 该版本在本机视角已发完（实际库存可能还有，只是本设备发过）
+}
+function refreshStock(bank){
+  if(!bank) return;
+  const records = getRecords();
+  [['1.0','stock10'],['3.0','stock30']].forEach(([ver,elId])=>{
+    const el = document.getElementById(elId);
+    if(!el) return;
+    const pool = bank[ver] || [];
+    const issued = getIssuedSet(records, ver);
+    const left = pool.filter(c=>!issued.has(c)).length;
+    el.textContent = pool.length ? ('剩余约 ' + left + ' 张（本机）') : '库存为空';
+    el.parentElement.classList.toggle('empty', left===0);
+  });
+  const used = Object.keys(records).length;
+  const uc = document.getElementById('usedCount');
+  const sl = document.getElementById('stockLine');
+  if(uc) uc.textContent = used;
+  if(sl) sl.style.display = used ? 'flex' : 'none';
 }
 
-/* 微信交易单号校验：纯数字 + 长度 + 内嵌付款日期合法且不晚于今天 */
+/* 订单编号校验（宽松版，兼容个人收款码 / 商家收款码 / 商户单号）：
+   去空格后非空、长度 8~64 位，允许数字、字母、连字符、下划线。
+   不强制 28 位、不强制 420000 开头、不做日期校验，避免挡住商家收款的单号。 */
 function validateOrder(no){
-  if(!no) return '请输入微信支付单号';
-  const BAD = '单号不正确，请到微信账单复制「交易单号」后重新粘贴';
-  if(!/^\d+$/.test(no)) return BAD;
-  if(no.length < 24 || no.length > 32) return BAD;
-
-  const now = new Date(); now.setHours(23,59,59,999);
-  function checkDate(ds){
-    const y = +ds.slice(0,4), mo = +ds.slice(4,6), d = +ds.slice(6,8);
-    const dt = new Date(y, mo-1, d);
-    if(dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d) return BAD;
-    if(dt > now) return BAD;
-    return '';
-  }
-
-  // 微信交易单号第 11-18 位为 YYYYMMDD 付款日期，优先按此位置校验
-  const head = no.slice(10, 18);
-  if(/^\d{8}$/.test(head)) return checkDate(head);
-
-  // 位置不符时，在整串里扫描一个合法日期
-  const m = no.match(/(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])/);
-  if(m) return checkDate(m[0]);
-  return BAD;
+  const v = (no || '').replace(/\s+/g, '');
+  if(!v) return '请输入支付订单编号';
+  if(v.length < 8) return '订单编号太短，请复制完整的一串（至少 8 位）';
+  if(v.length > 64) return '订单编号太长，请核对后重新粘贴';
+  if(!/^[0-9A-Za-z_-]+$/.test(v)) return '订单编号只能包含数字、字母、连字符或下划线，请检查是否复制了多余符号';
+  return '';
 }
 
 function resetRedeemForm(){
@@ -1052,6 +1080,10 @@ function openRedeem(){
   resetRedeemForm();
   redeemModal.classList.add('show');
   document.body.style.overflow = 'hidden';
+  // 异步加载卡密库并刷新库存显示（失败不阻塞，兑换时还会再加载）
+  loadKeyBank().then(refreshStock).catch(()=>{
+    ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='库存暂不可读'; });
+  });
 }
 function closeRedeem(){
   redeemModal.classList.remove('show');
@@ -1126,9 +1158,14 @@ doRedeem.addEventListener('click', async ()=>{
     const records = getRecords();
     let key = records[recKey];
     if(!key){
-      key = pool[hashStr(recKey) % pool.length];
+      key = pickNextCard(pool, records, redeemState.ver);
+      if(!key){
+        alert('该版本卡密在本设备已全部发放完毕。若你确实已付款，请联系客服并提供支付单号人工补发。');
+        return;
+      }
       records[recKey] = key;
       saveRecords(records);
+      refreshStock(bank);
     }
     document.getElementById('rsKey').textContent = key;
     document.getElementById('rsVer').textContent = redeemState.ver === '3.0' ? 'LK 3.0（最新版）' : 'LK 1.0（经典版）';

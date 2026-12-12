@@ -1,25 +1,46 @@
-# 辉凡正品卡网 · 卡密库（此文件随网站公开，请勿一次性囤放大量真实卡密，卖完即换）
-# 每行一张卡密；[1.0] 对应 LK 1.0，[3.0] 对应 LK 最新版 3.0；# 开头为注释，会被忽略
+# 辉凡正品卡网 · 卡密库（临时 txt 方案，随网站公开，卖完即换；正式方案请换 Cloudflare 后端）
+# 每行一张卡密；[1.0] 对应 LK 1.0（旧版），[3.0] 对应 LK 最新版 3.0；# 开头为注释会被忽略
+# 顺序即发放顺序：当前页面按订单号哈希稳定取卡，同一单号+版本永远返回同一张，不会重复发给同一人
 [1.0]
-DEMO-LK-UJZD-E8GX
-DEMO-LK-D6NC-F10E
-DEMO-LK-PF91-DHOD
-DEMO-LK-8K2M-QW3E
-DEMO-LK-T7YH-4LOP
-DEMO-LK-M1NB-VC9X
-DEMO-LK-Z5RA-6HJK
-DEMO-LK-K3QD-9WEF
-DEMO-LK-B8GT-2NMR
-DEMO-LK-X4CV-7PLA
+82ac2e31ad
+fb7a0808e4
+60f8e4fee7
+d55d536bf4
+96061389d6
+1bd3691b41
+e686ad31ea
+d276cb6dbb
+f5d6649708
+f9d1085a50
+ab5a31071e
+c39c738550
+8b3a503f6c
+af1963fa91
+6332e5e678
+57b6ce291e
+7a47ec2008
+f1ca9bbe7e
+c8d4bd8c61
+3bfefcd135
 
 [3.0]
-DEMO-LK3-2932-6ML6
-DEMO-LK3-4LG2-TJF8
-DEMO-LK3-CZ2K-A7ED
-DEMO-LK3-8QWE-K2MN
-DEMO-LK3-Y7UJ-3RTY
-DEMO-LK3-P0AS-DF5G
-DEMO-LK3-L9ZX-CV4B
-DEMO-LK3-N6MK-QW1E
-DEMO-LK3-R2TY-U8IO
-DEMO-LK3-H5JD-AS7P
+44ce308949
+18ff29b61f
+fd3073e3c0
+bc916c5144
+4f091996f7
+a98b717c8a
+afa4bba0b2
+5c3290c047
+b5efddbef5
+f46cca6a03
+16ae437d5e
+c46cfbb2e6
+373b58d692
+c94c23db26
+4015eafb87
+33e823a3c9
+fc401663c4
+381d144d7b
+f5d9375667
+87dbdd9cf1
