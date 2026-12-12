@@ -827,7 +827,7 @@ const PAY_CONFIG = {
    部署好 Worker 后，把形如 https://kami.xxxx.workers.dev 的地址填到下面引号里，
    网页就会走云端：全局去重、发一张少一张、买家看不到卡密库。
    留空 "" 时，自动回退到同目录 keys.txt 的临时本机方案。 */
-const WORKER_URL = "https://kami.3943451717.workers.dev";
+const WORKER_URL = ""; // 云端地址 https://kami.3943451717.workers.dev 因国内网络暂不可达，先切人工兜底；恢复后填回即可
 
 /* ========== 状态 ========== */
 const state = { selected: null, agreed: false };
