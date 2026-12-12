@@ -773,7 +773,7 @@
 
         <button class="redeem-btn" id="doRedeem" type="button">立即兑换</button>
         <p class="redeem-note">
-          ① 单号为微信账单里的「交易单号」（28 位左右纯数字，含付款日期），不是商户单号；<br>
+          ① 请填微信账单里的「交易单号」，不是商户单号；<br>
           ② 截图仅在本机预览，不会上传服务器；<br>
           ③ 同一单号 + 同一版本重复提交，只会返回同一张卡密。
         </p>
@@ -1010,17 +1010,16 @@ function hashStr(s){
 /* 微信交易单号校验：纯数字 + 长度 + 内嵌付款日期合法且不晚于今天 */
 function validateOrder(no){
   if(!no) return '请输入微信支付单号';
-  if(!/^\d+$/.test(no)) return '单号必须是纯数字，请复制微信账单里的「交易单号」';
-  if(no.length < 24 || no.length > 32)
-    return '交易单号应为 28 位左右数字（当前 ' + no.length + ' 位），请核对后重新复制';
+  const BAD = '单号不正确，请到微信账单复制「交易单号」后重新粘贴';
+  if(!/^\d+$/.test(no)) return BAD;
+  if(no.length < 24 || no.length > 32) return BAD;
 
   const now = new Date(); now.setHours(23,59,59,999);
   function checkDate(ds){
     const y = +ds.slice(0,4), mo = +ds.slice(4,6), d = +ds.slice(6,8);
     const dt = new Date(y, mo-1, d);
-    if(dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d)
-      return '单号里的付款日期无效（例如 10 月 101 日、13 月），请核对';
-    if(dt > now) return '单号日期晚于今天，不可能是已付款的交易单号';
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d) return BAD;
+    if(dt > now) return BAD;
     return '';
   }
 
@@ -1031,7 +1030,7 @@ function validateOrder(no){
   // 位置不符时，在整串里扫描一个合法日期
   const m = no.match(/(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])/);
   if(m) return checkDate(m[0]);
-  return '单号中未识别到付款日期，请确认复制的是「交易单号」而非商户单号';
+  return BAD;
 }
 
 function resetRedeemForm(){
