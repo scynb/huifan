@@ -768,11 +768,11 @@
         <div class="redeem-manual" id="manualTip" style="display:none">
           当前为<b>人工发货模式</b>：提交订单信息后，请点击页面右下角「联系客服」，把订单编号和支付截图发给客服，核对收款后立即发卡。
         </div>
-        <label class="f-label" for="orderNo">1. 输入交易单号（28 位数字）</label>
+        <label class="f-label" for="orderNo">1. 输入交易单号</label>
         <input class="f-input" id="orderNo" type="text" inputmode="numeric" autocomplete="off"
                placeholder="付款后复制「交易单号」粘贴到这里">
         <div style="font-size:11px;line-height:1.6;color:#8e919f;margin:-2px 0 6px">
-          微信「我 → 服务 → 钱包 → 账单」点开这笔付款 → 复制「交易单号」（不是「经营单号」）。截图里会换行，注意别漏最后几位。
+          微信「我 → 服务 → 钱包 → 账单」点开这笔付款，复制「交易单号」整串粘过来（截图里会换行，别漏最后几位）。
         </div>
         <div class="f-err" id="errOrder"></div>
 
@@ -1078,11 +1078,9 @@ function refreshStock(bank){
 }
 
 /* ===== 交易单号校验 =====
-   实测单号（财付通收单）：4500000397202612124085368501
-     → 28 位数字，前 10 位是机构/产品段，第 11~18 位是付款日期 20261212，后 10 位是流水。
-   微信支付直连的单号同样是 28 位、日期在第 11~18 位，只是开头为 4200。
-   所以前缀同时放行 4200 / 4500，日期段位置固定校验，日期须在 [今天-N天, 今天]。
-   需要彻底关掉格式校验时，把 ORDER_RULE.enabled 改成 false 即可。 */
+   规则：长度固定、前 4 位在白名单内、第 11~18 位为付款日期且距今不超过 maxAgeDays。
+   失败一律返回同一句通用提示，不在页面暴露具体格式。
+   需要彻底关掉格式校验时，把 ORDER_RULE.enabled 改成 false。 */
 const ORDER_RULE = { enabled: true, length: 28, prefixes: ['4200','4500'], maxAgeDays: 10 };
 
 function parseYmd(s){
@@ -1113,19 +1111,20 @@ function findOrderDate(v){
 }
 function validateOrder(no){
   const v = (no || '').replace(/\s+/g, '');
-  if(!v) return '请输入支付订单号';
+  if(!v) return '请输入交易单号';
+  /* 失败一律给同一句通用提示：不暴露前缀、位数、日期段等规则，避免被人反推格式 */
+  const BAD = '交易单号不正确，请回到微信账单重新复制「交易单号」粘贴';
   if(!ORDER_RULE.enabled){
-    if(v.length < 8) return '订单号太短，请复制完整的一串（至少 8 位）';
+    if(v.length < 8) return BAD;
     return '';
   }
-  if(!/^\d+$/.test(v)) return '交易单号是纯数字，不要带字母、空格或符号。请到微信账单点开这笔付款，复制「交易单号」';
-  if(v.length !== ORDER_RULE.length) return '交易单号是 ' + ORDER_RULE.length + ' 位数字，你输入了 ' + v.length + ' 位（截图换行容易漏，请重新复制完整）';
-  if(!ORDER_RULE.prefixes.some(p => v.startsWith(p))) return '交易单号开头不对（应为 ' + ORDER_RULE.prefixes.join(' 或 ') + ' 开头），请确认复制的是「交易单号」，不是「经营单号」';
+  if(!/^\d+$/.test(v)) return BAD;
+  if(v.length !== ORDER_RULE.length) return BAD;
+  if(!ORDER_RULE.prefixes.some(p => v.startsWith(p))) return BAD;
   const dt = findOrderDate(v);
-  if(!dt) return '这串号码里读不出付款日期，请核对是否漏了数字';
+  if(!dt) return BAD;
   const ago = daysAgo(dt);
-  if(ago < 0) return '号码里的付款日期是 ' + fmtYmd(dt) + '，还没到，请检查是否输错';
-  if(ago > ORDER_RULE.maxAgeDays) return '号码里的付款日期是 ' + fmtYmd(dt) + '，已超过 ' + ORDER_RULE.maxAgeDays + ' 天，不能自助兑换，请联系客服人工核对';
+  if(ago < 0 || ago > ORDER_RULE.maxAgeDays) return BAD;
   return '';
 }
 
