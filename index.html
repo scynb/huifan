@@ -470,6 +470,12 @@
     font-size:13px;font-weight:800;letter-spacing:.03em;color:#ff5a5f;
     background:rgba(255,90,95,.10);border:1px solid rgba(255,90,95,.35);
   }
+  .redeem-manual{
+    margin:0 0 14px;padding:11px 12px;border-radius:10px;line-height:1.7;
+    font-size:12.5px;color:#f7e2ae;background:rgba(232,195,122,.10);
+    border:1px solid rgba(232,195,122,.40);
+  }
+  .redeem-manual b{color:#ffd98a;}
 
   /* 卡密结果 */
   .rs-title{text-align:center;font-size:15px;font-weight:900;color:#5fe08a;letter-spacing:.06em;margin-bottom:4px}
@@ -759,6 +765,9 @@
 
       <!-- 表单视图 -->
       <div id="redeemForm">
+        <div class="redeem-manual" id="manualTip" style="display:none">
+          当前为<b>人工发货模式</b>：提交订单信息后，请点击页面右下角「联系客服」，把订单编号和支付截图发给客服，核对收款后立即发卡。
+        </div>
         <label class="f-label" for="orderNo">1. 输入支付订单编号</label>
         <input class="f-input" id="orderNo" type="text" inputmode="text" autocomplete="off"
                placeholder="打开微信账单，点开该笔付款，复制订单编号粘贴到这里">
@@ -1097,16 +1106,21 @@ function openRedeem(){
   redeemModal.classList.add('show');
   document.body.style.overflow = 'hidden';
   const stockLine = document.getElementById('stockLine');
+  const manualTip = document.getElementById('manualTip');
+  const doBtn = document.getElementById('doRedeem');
   if(WORKER_URL){
     // 云端模式：库存以后端 KV 为准，不显示本机库存/重置
+    if(manualTip) manualTip.style.display = 'none';
+    if(doBtn) doBtn.textContent = '立即兑换';
     if(stockLine) stockLine.style.display = 'none';
     ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='云端库存'; });
     return;
   }
-  // txt 模式：异步加载卡密库并刷新库存显示（失败不阻塞，兑换时还会再加载）
-  loadKeyBank().then(refreshStock).catch(()=>{
-    ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='库存暂不可读'; });
-  });
+  // 人工兜底模式（WORKER_URL 为空且公开卡密库已撤下）：明确引导联系客服
+  if(manualTip) manualTip.style.display = 'block';
+  if(doBtn) doBtn.textContent = '提交兑换申请';
+  if(stockLine) stockLine.style.display = 'none';
+  ['stock10','stock30'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='人工发货'; });
 }
 function closeRedeem(){
   redeemModal.classList.remove('show');
@@ -1222,12 +1236,14 @@ doRedeem.addEventListener('click', async ()=>{
 
   doRedeem.disabled = true;
   const oldTxt = doRedeem.textContent;
-  doRedeem.textContent = '正在兑换...';
+  doRedeem.textContent = '正在提交...';
   try{
     if(WORKER_URL){
       await redeemViaWorker(order, redeemState.ver);
     }else{
-      await redeemViaTxt(order, redeemState.ver);
+      // 人工兜底模式：公开卡密库已撤下，不做本机发卡，引导客服核对收款后手动发
+      const verName = redeemState.ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
+      showErr('errOrder', '申请已记录：请点页面右下角「联系客服」，发送订单号 ' + order.slice(0,4) + '****' + order.slice(-4) + ' 和支付截图，客服核对后立即发【' + verName + '】卡密。');
     }
   }catch(err){
     alert('兑换失败：' + err.message + '\n请检查网络后重试，或联系客服人工发放。');
