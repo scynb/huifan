@@ -363,6 +363,126 @@
   .kefu-tip{margin-top:14px;font-size:12px;line-height:1.9;color:#9fa2ae;text-align:left}
   .kefu-tip b{color:var(--gold)}
 
+  /* 兑换卡密入口按钮 */
+  .redeem-entry{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;height:50px;margin-top:12px;cursor:pointer;
+    border-radius:14px;font-family:var(--font);font-size:14px;font-weight:800;letter-spacing:.04em;
+    color:#0e1a12;background:linear-gradient(135deg,#4ade80,#22c55e 60%,#15a34a);
+    border:none;
+    box-shadow:0 12px 30px rgba(34,197,94,.32), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .3s var(--ease),box-shadow .35s var(--ease);
+  }
+  .redeem-entry:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(34,197,94,.44)}
+  .redeem-entry:active{transform:translateY(0) scale(.985)}
+  .redeem-entry svg{width:18px;height:18px;flex:0 0 auto}
+
+  /* 兑换卡密悬浮按钮（固定在右侧，滑动不动，位于用户反馈上方） */
+  .redeem-fab{
+    position:fixed;right:16px;bottom:calc(134px + env(safe-area-inset-bottom));z-index:50;
+    display:flex;align-items:center;gap:8px;cursor:pointer;border:none;
+    padding:12px 18px 12px 15px;border-radius:999px;font-family:var(--font);
+    font-size:13px;font-weight:900;letter-spacing:.04em;color:#06281a;
+    background:linear-gradient(135deg,#5ef09a,#22c55e 55%,#129a47);
+    box-shadow:0 12px 30px rgba(34,197,94,.42),0 0 0 1px rgba(255,255,255,.3) inset;
+    transition:transform .3s var(--ease),box-shadow .35s var(--ease);
+    animation:redeemGlow 2.8s ease-in-out infinite;
+  }
+  .redeem-fab:hover{transform:translateY(-3px);box-shadow:0 18px 42px rgba(34,197,94,.58),0 0 0 1px rgba(255,255,255,.4) inset}
+  .redeem-fab:active{transform:translateY(0) scale(.97)}
+  .redeem-fab svg{width:18px;height:18px;flex:0 0 auto}
+  @keyframes redeemGlow{
+    0%,100%{box-shadow:0 12px 30px rgba(34,197,94,.42),0 0 0 1px rgba(255,255,255,.3) inset}
+    50%{box-shadow:0 12px 38px rgba(34,197,94,.7),0 0 0 1px rgba(255,255,255,.3) inset}
+  }
+  @media (max-width:400px){
+    .redeem-fab{padding:11px 15px 11px 13px;font-size:12.5px;bottom:calc(128px + env(safe-area-inset-bottom))}
+  }
+
+  /* 兑换卡密弹窗 */
+  .redeem-card{width:min(420px,100%);max-height:92vh}
+  .redeem-body{padding:18px 20px 24px;overflow-y:auto}
+  .f-label{
+    display:block;font-size:12.5px;font-weight:800;color:#e8c37a;
+    letter-spacing:.04em;margin:14px 0 8px;
+  }
+  .f-label:first-child{margin-top:0}
+  .f-input{
+    width:100%;height:46px;padding:0 14px;border-radius:12px;
+    font-family:var(--font);font-size:14px;color:#f2efe8;letter-spacing:.02em;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);
+    outline:none;transition:border-color .25s,background .25s;
+  }
+  .f-input::placeholder{color:#6f7382;font-size:12.5px;letter-spacing:0}
+  .f-input:focus{border-color:rgba(232,195,122,.55);background:rgba(232,195,122,.06)}
+  .f-err{font-size:11.5px;color:#ff6b70;line-height:1.8;margin-top:6px;display:none}
+  .f-err.show{display:block}
+
+  .ver-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ver-opt{
+    cursor:pointer;padding:13px 12px;border-radius:12px;text-align:center;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);
+    transition:border-color .25s,background .25s,transform .25s;
+  }
+  .ver-opt:hover{border-color:rgba(232,195,122,.4)}
+  .ver-opt.active{
+    background:linear-gradient(180deg,rgba(232,195,122,.18),rgba(232,195,122,.06));
+    border-color:rgba(232,195,122,.6);
+  }
+  .vo-name{display:block;font-size:14px;font-weight:800;color:#f0ecE4;letter-spacing:.02em}
+  .vo-sub{display:block;font-size:11px;color:#9a9dab;margin-top:4px;letter-spacing:.04em}
+  .ver-opt.active .vo-sub{color:#e8c37a}
+
+  .up-box{
+    position:relative;width:100%;height:104px;border-radius:12px;cursor:pointer;overflow:hidden;
+    display:grid;place-items:center;text-align:center;
+    background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.22);
+    transition:border-color .25s,background .25s;
+  }
+  .up-box:hover{border-color:rgba(232,195,122,.5);background:rgba(232,195,122,.05)}
+  .up-box.filled{border-style:solid;border-color:rgba(34,197,94,.5)}
+  .up-ph{font-size:12.5px;color:#8e919f;line-height:1.9;padding:0 10px}
+  .up-ph b{display:block;font-size:22px;color:#c9c2ae;margin-bottom:4px;font-weight:400}
+  .up-prev{display:none;width:100%;height:100%;object-fit:contain;background:#0b0c10}
+
+  .redeem-btn{
+    width:100%;height:50px;margin-top:18px;cursor:pointer;border:none;border-radius:14px;
+    font-family:var(--font);font-size:15px;font-weight:900;letter-spacing:.06em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe089,#e0a44c 55%,#c98730);
+    box-shadow:0 14px 32px rgba(224,164,76,.34), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .25s var(--ease),box-shadow .3s var(--ease);
+  }
+  .redeem-btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(224,164,76,.46)}
+  .redeem-btn:active{transform:translateY(0) scale(.99)}
+  .redeem-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .redeem-note{margin-top:12px;font-size:11px;line-height:1.85;color:#75798a;text-align:left}
+
+  /* 卡密结果 */
+  .rs-title{text-align:center;font-size:15px;font-weight:900;color:#5fe08a;letter-spacing:.06em;margin-bottom:4px}
+  .rs-sub{text-align:center;font-size:12px;color:#9a9dab;line-height:1.9;margin-bottom:16px}
+  .rs-key{
+    padding:18px 16px;border-radius:14px;text-align:center;word-break:break-all;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:800;letter-spacing:.08em;
+    color:#f7e2ae;background:rgba(232,195,122,.10);border:1px solid rgba(232,195,122,.45);
+    box-shadow:inset 0 0 30px rgba(232,195,122,.08);
+  }
+  .rs-meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:11.5px;color:#8e919f}
+  .rs-meta b{color:#cfc3a8;font-weight:600}
+  .rs-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .rs-btn{
+    height:44px;border-radius:12px;cursor:pointer;font-family:var(--font);
+    font-size:13.5px;font-weight:800;letter-spacing:.03em;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#d8dbe4;
+    transition:background .25s,border-color .25s;
+  }
+  .rs-btn:hover{background:rgba(255,255,255,.12)}
+  .rs-btn.primary{
+    border:none;color:#1a1206;
+    background:linear-gradient(135deg,#ffe089,#e0a44c 55%,#c98730);
+    box-shadow:0 10px 26px rgba(224,164,76,.3);
+  }
+  .rs-tip{margin-top:14px;font-size:11.5px;line-height:1.9;color:#8e919f;text-align:left}
+
   /* Toast */
   .toast{
     position:fixed;left:50%;bottom:40px;transform:translate(-50%,18px);z-index:80;
@@ -494,7 +614,15 @@
         支付宝付款
       </button>
     </div>
-    <div class="pay-hint">付款后卡密自动发放，如未到账请联系页面下方客服</div>
+    <div class="pay-hint">付款后凭支付单号兑换卡密，如未到账请联系页面下方客服</div>
+    <button class="redeem-entry" id="openRedeem" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7"/>
+        <path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+      </svg>
+      已完成付款？点此兑换卡密
+    </button>
   </section>
 
   <footer class="foot">
@@ -504,6 +632,17 @@
     <span class="line">买前看看别人的使用体验，点右下角「用户反馈」</span>
   </footer>
 </div>
+
+<!-- 兑换卡密悬浮按钮（固定不动） -->
+<a class="redeem-fab" id="openRedeemFab" href="javascript:void(0)" role="button" aria-label="点击兑换卡密">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7"/>
+    <path d="M2 7h20v5H2z"/><path d="M12 22V7"/>
+    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+  </svg>
+  兑换卡密
+</a>
 
 <!-- 用户反馈悬浮按钮 -->
 <a class="fb-fab" href="feedback.html" aria-label="查看用户反馈">
@@ -594,6 +733,71 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- 兑换卡密弹窗 -->
+<div class="modal" id="redeemModal">
+  <div class="modal-card redeem-card">
+    <div class="modal-head">
+      <h3>付款后兑换卡密</h3>
+      <button class="x" id="closeRedeem" type="button">✕</button>
+    </div>
+    <div class="redeem-body">
+
+      <!-- 表单视图 -->
+      <div id="redeemForm">
+        <label class="f-label" for="orderNo">1. 输入微信支付单号</label>
+        <input class="f-input" id="orderNo" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="微信「服务-钱包-账单」点开该笔，复制交易单号">
+        <div class="f-err" id="errOrder"></div>
+
+        <label class="f-label">2. 选择软件版本</label>
+        <div class="ver-pick" id="verPick">
+          <div class="ver-opt" data-ver="1.0" role="button" tabindex="0">
+            <span class="vo-name">LK 1.0</span>
+            <span class="vo-sub">经典版</span>
+          </div>
+          <div class="ver-opt" data-ver="3.0" role="button" tabindex="0">
+            <span class="vo-name">LK 3.0</span>
+            <span class="vo-sub">最新版</span>
+          </div>
+        </div>
+        <div class="f-err" id="errVer"></div>
+
+        <label class="f-label">3. 上传支付凭证（从相册选择）</label>
+        <div class="up-box" id="upBox" role="button" tabindex="0">
+          <input type="file" id="proofFile" accept="image/*" hidden>
+          <div class="up-ph" id="upPh"><b>＋</b>点击上传支付截图</div>
+          <img class="up-prev" id="upPrev" alt="支付凭证预览">
+        </div>
+        <div class="f-err" id="errFile"></div>
+
+        <button class="redeem-btn" id="doRedeem" type="button">立即兑换</button>
+        <p class="redeem-note">
+          ① 单号为微信账单里的「交易单号」（28 位左右纯数字，含付款日期），不是商户单号；<br>
+          ② 截图仅在本机预览，不会上传服务器；<br>
+          ③ 同一单号 + 同一版本重复提交，只会返回同一张卡密。
+        </p>
+      </div>
+
+      <!-- 结果视图 -->
+      <div id="redeemResult" style="display:none">
+        <div class="rs-title">✓ 兑换成功</div>
+        <div class="rs-sub">请妥善保存以下卡密，复制后到软件内激活</div>
+        <div class="rs-key" id="rsKey">—</div>
+        <div class="rs-meta">
+          <span>版本：<b id="rsVer">—</b></span>
+          <span>单号：<b id="rsOrder">—</b></span>
+        </div>
+        <div class="rs-actions">
+          <button class="rs-btn" id="rsAgain" type="button">再兑一张</button>
+          <button class="rs-btn primary" id="rsCopy" type="button">复制卡密</button>
+        </div>
+        <p class="rs-tip">若卡密无法使用，请截图本页并联系右下角「联系客服」，核对支付单号后补发。</p>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <script>
 /* ========== 支付配置 ========== */
@@ -745,6 +949,219 @@ document.getElementById('openProtocol').addEventListener('click', (e)=>{ e.stopP
 document.getElementById('closeProtocol').addEventListener('click', closeModal);
 modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
 document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeModal(); closeWx(); closeKefu(); } });
+
+/* ========== 兑换卡密（单号校验 + 版本选择 + 凭证上传 + 读 keys.txt 发卡） ========== */
+const redeemModal = document.getElementById('redeemModal');
+const redeemForm = document.getElementById('redeemForm');
+const redeemResult = document.getElementById('redeemResult');
+const orderNoEl = document.getElementById('orderNo');
+const verPick = document.getElementById('verPick');
+const upBox = document.getElementById('upBox');
+const proofFile = document.getElementById('proofFile');
+const upPh = document.getElementById('upPh');
+const upPrev = document.getElementById('upPrev');
+const doRedeem = document.getElementById('doRedeem');
+
+const redeemState = { ver:null, file:null, order:'' };
+const STORE_KEY = 'hf_redeem_records_v1';
+
+function showErr(id, msg){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('show', !!msg);
+}
+function getRecords(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); }catch(e){ return {}; } }
+function saveRecords(r){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(r)); }catch(e){} }
+
+/* 读取同目录 keys.txt，解析 [1.0] / [3.0] 两个卡密库 */
+let KEY_BANK = null;
+async function loadKeyBank(){
+  if(KEY_BANK) return KEY_BANK;
+  const res = await fetch('keys.txt?t=' + Date.now(), { cache:'no-store' });
+  if(!res.ok) throw new Error('keys.txt 加载失败（' + res.status + '）');
+  const txt = await res.text();
+  const bank = { '1.0':[], '3.0':[] };
+  let cur = null;
+  txt.split(/\r?\n/).forEach(line=>{
+    line = line.trim();
+    if(!line || line.startsWith('#')) return;
+    const m = line.match(/^\[(.+?)\]$/);
+    if(m){
+      const tag = m[1].replace(/\s/g,'');
+      if(tag === '1.0' || tag === 'LK' || tag === 'LK1.0') cur = '1.0';
+      else if(tag === '3.0' || tag === 'LK最新版' || tag === 'LK3.0' || tag === '最新版') cur = '3.0';
+      else cur = null;
+      return;
+    }
+    if(cur) bank[cur].push(line);
+  });
+  KEY_BANK = bank;
+  return bank;
+}
+
+/* 单号 -> 稳定下标：同一单号+版本永远取同一张卡密 */
+function hashStr(s){
+  let h = 5381;
+  for(let i=0;i<s.length;i++){ h = ((h<<5) + h + s.charCodeAt(i)) | 0; }
+  return Math.abs(h);
+}
+
+/* 微信交易单号校验：纯数字 + 长度 + 内嵌付款日期合法且不晚于今天 */
+function validateOrder(no){
+  if(!no) return '请输入微信支付单号';
+  if(!/^\d+$/.test(no)) return '单号必须是纯数字，请复制微信账单里的「交易单号」';
+  if(no.length < 24 || no.length > 32)
+    return '交易单号应为 28 位左右数字（当前 ' + no.length + ' 位），请核对后重新复制';
+
+  const now = new Date(); now.setHours(23,59,59,999);
+  function checkDate(ds){
+    const y = +ds.slice(0,4), mo = +ds.slice(4,6), d = +ds.slice(6,8);
+    const dt = new Date(y, mo-1, d);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d)
+      return '单号里的付款日期无效（例如 10 月 101 日、13 月），请核对';
+    if(dt > now) return '单号日期晚于今天，不可能是已付款的交易单号';
+    return '';
+  }
+
+  // 微信交易单号第 11-18 位为 YYYYMMDD 付款日期，优先按此位置校验
+  const head = no.slice(10, 18);
+  if(/^\d{8}$/.test(head)) return checkDate(head);
+
+  // 位置不符时，在整串里扫描一个合法日期
+  const m = no.match(/(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])/);
+  if(m) return checkDate(m[0]);
+  return '单号中未识别到付款日期，请确认复制的是「交易单号」而非商户单号';
+}
+
+function resetRedeemForm(){
+  redeemForm.style.display = 'block';
+  redeemResult.style.display = 'none';
+  orderNoEl.value = '';
+  redeemState.order = '';
+  redeemState.ver = null;
+  redeemState.file = null;
+  verPick.querySelectorAll('.ver-opt').forEach(o=>o.classList.remove('active'));
+  proofFile.value = '';
+  upPrev.removeAttribute('src');
+  upPrev.style.display = 'none';
+  upPh.style.display = 'block';
+  upBox.classList.remove('filled');
+  ['errOrder','errVer','errFile'].forEach(id=>showErr(id,''));
+}
+function openRedeem(){
+  resetRedeemForm();
+  redeemModal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeRedeem(){
+  redeemModal.classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('openRedeem').addEventListener('click', openRedeem);
+document.getElementById('openRedeemFab').addEventListener('click', openRedeem);
+document.getElementById('closeRedeem').addEventListener('click', closeRedeem);
+redeemModal.addEventListener('click', e=>{ if(e.target === redeemModal) closeRedeem(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeRedeem(); });
+
+/* 单号实时校验 */
+orderNoEl.addEventListener('input', ()=>{
+  redeemState.order = orderNoEl.value.trim();
+  if(!redeemState.order){ showErr('errOrder',''); return; }
+  showErr('errOrder', validateOrder(redeemState.order));
+});
+
+/* 版本选择 */
+verPick.addEventListener('click', e=>{
+  const opt = e.target.closest('.ver-opt');
+  if(!opt) return;
+  verPick.querySelectorAll('.ver-opt').forEach(o=>o.classList.remove('active'));
+  opt.classList.add('active');
+  redeemState.ver = opt.dataset.ver;
+  showErr('errVer','');
+});
+verPick.addEventListener('keydown', e=>{
+  if(e.key === 'Enter' || e.key === ' '){
+    const opt = e.target.closest('.ver-opt');
+    if(opt){ e.preventDefault(); opt.click(); }
+  }
+});
+
+/* 上传支付凭证（仅本机预览） */
+upBox.addEventListener('click', ()=>proofFile.click());
+upBox.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); proofFile.click(); } });
+proofFile.addEventListener('change', ()=>{
+  const f = proofFile.files && proofFile.files[0];
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ showErr('errFile','请选择图片格式的支付截图'); return; }
+  if(f.size > 8*1024*1024){ showErr('errFile','图片大小不能超过 8MB'); return; }
+  redeemState.file = f;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    upPrev.src = reader.result;
+    upPrev.style.display = 'block';
+    upPh.style.display = 'none';
+    upBox.classList.add('filled');
+    showErr('errFile','');
+  };
+  reader.readAsDataURL(f);
+});
+
+/* 立即兑换 */
+doRedeem.addEventListener('click', async ()=>{
+  const order = orderNoEl.value.trim();
+  const errOrder = validateOrder(order);
+  showErr('errOrder', errOrder);
+  if(errOrder) return;
+  if(!redeemState.ver){ showErr('errVer','请选择软件版本（LK 1.0 或 LK 3.0）'); return; }
+  if(!redeemState.file){ showErr('errFile','请上传支付凭证截图'); return; }
+
+  doRedeem.disabled = true;
+  const oldTxt = doRedeem.textContent;
+  doRedeem.textContent = '正在兑换...';
+  try{
+    const bank = await loadKeyBank();
+    const pool = bank[redeemState.ver] || [];
+    if(!pool.length){ alert('该版本卡密库为空，请联系客服人工发放'); return; }
+    const recKey = order + '|' + redeemState.ver;
+    const records = getRecords();
+    let key = records[recKey];
+    if(!key){
+      key = pool[hashStr(recKey) % pool.length];
+      records[recKey] = key;
+      saveRecords(records);
+    }
+    document.getElementById('rsKey').textContent = key;
+    document.getElementById('rsVer').textContent = redeemState.ver === '3.0' ? 'LK 3.0（最新版）' : 'LK 1.0（经典版）';
+    document.getElementById('rsOrder').textContent = order.slice(0,4) + '****' + order.slice(-4);
+    redeemForm.style.display = 'none';
+    redeemResult.style.display = 'block';
+  }catch(err){
+    alert('卡密库读取失败：' + err.message + '\n请检查网络后重试，或联系客服人工发放。');
+  }finally{
+    doRedeem.disabled = false;
+    doRedeem.textContent = oldTxt;
+  }
+});
+
+document.getElementById('rsAgain').addEventListener('click', resetRedeemForm);
+document.getElementById('rsCopy').addEventListener('click', async ()=>{
+  const key = document.getElementById('rsKey').textContent;
+  try{
+    await navigator.clipboard.writeText(key);
+    toast('卡密已复制到剪贴板');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = key;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); toast('卡密已复制到剪贴板'); }
+    catch(_){ toast('复制失败，请长按卡密手动复制'); }
+    document.body.removeChild(ta);
+  }
+});
 
 /* 初始状态 */
 refreshPay();
