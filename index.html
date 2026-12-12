@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>辉凡正品卡网 · 正品保障 秒发卡密</title>
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
@@ -462,6 +465,11 @@
   .redeem-btn:active{transform:translateY(0) scale(.99)}
   .redeem-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
   .redeem-note{margin-top:12px;font-size:11px;line-height:1.85;color:#75798a;text-align:left}
+  .redeem-warn{
+    margin:14px 0 0;padding:11px 12px;border-radius:10px;text-align:center;
+    font-size:13px;font-weight:800;letter-spacing:.03em;color:#ff5a5f;
+    background:rgba(255,90,95,.10);border:1px solid rgba(255,90,95,.35);
+  }
 
   /* 卡密结果 */
   .rs-title{text-align:center;font-size:15px;font-weight:900;color:#5fe08a;letter-spacing:.06em;margin-bottom:4px}
@@ -756,23 +764,23 @@
                placeholder="打开微信账单，点开该笔付款，复制订单编号粘贴到这里">
         <div class="f-err" id="errOrder"></div>
 
-        <label class="f-label">2. 选择软件版本</label>
+        <label class="f-label">2. 选择软件版本（两个版本卡密不同，请按购买的版本选择）</label>
         <div class="ver-pick" id="verPick">
           <div class="ver-opt" data-ver="1.0" role="button" tabindex="0">
-            <span class="vo-name">LK 1.0</span>
+            <span class="vo-name">LK</span>
             <span class="vo-sub">经典版</span>
             <span class="vo-stock" id="stock10">库存读取中…</span>
           </div>
           <div class="ver-opt" data-ver="3.0" role="button" tabindex="0">
-            <span class="vo-name">LK 3.0</span>
-            <span class="vo-sub">最新版</span>
+            <span class="vo-name">LK 最新版</span>
+            <span class="vo-sub">LK 3.0</span>
             <span class="vo-stock" id="stock30">库存读取中…</span>
           </div>
         </div>
         <div class="f-err" id="errVer"></div>
         <div class="stock-line" id="stockLine" style="display:none">
           <span>本设备已兑换记录：<b id="usedCount">0</b> 单</span>
-          <span id="stockHint">卡密按顺序发放，发完即止</span>
+          <span><a href="javascript:void(0)" id="resetLocal" style="color:#8e919f;text-decoration:underline;font-size:11px">重置本机测试记录</a></span>
         </div>
 
         <label class="f-label">3. 上传支付凭证（从相册选择）</label>
@@ -784,11 +792,7 @@
         <div class="f-err" id="errFile"></div>
 
         <button class="redeem-btn" id="doRedeem" type="button">立即兑换</button>
-        <p class="redeem-note">
-          ① 订单编号在微信账单详情里，复制整串粘贴即可（交易单号、商户单号都可以）；<br>
-          ② 支付截图仅在本机预览，不会上传服务器；<br>
-          ③ 同一订单编号 + 同一版本重复提交，只会返回同一张卡密。
-        </p>
+        <p class="redeem-warn">如还未付款，请先前往付款后前来兑换。</p>
       </div>
 
       <!-- 结果视图 -->
@@ -1030,6 +1034,12 @@ function pickNextCard(pool, records, ver){
   }
   return null; // 该版本在本机视角已发完（实际库存可能还有，只是本设备发过）
 }
+/* 订单号 -> 稳定下标：仅在本机记录耗尽时回退使用，保证同一单号永远取同一张 */
+function hashStr(s){
+  let h = 5381;
+  for(let i=0;i<s.length;i++){ h = ((h<<5) + h + s.charCodeAt(i)) | 0; }
+  return Math.abs(h);
+}
 function refreshStock(bank){
   if(!bank) return;
   const records = getRecords();
@@ -1144,7 +1154,7 @@ doRedeem.addEventListener('click', async ()=>{
   const errOrder = validateOrder(order);
   showErr('errOrder', errOrder);
   if(errOrder) return;
-  if(!redeemState.ver){ showErr('errVer','请选择软件版本（LK 1.0 或 LK 3.0）'); return; }
+  if(!redeemState.ver){ showErr('errVer','请选择软件版本（LK 或 LK 最新版）'); return; }
   if(!redeemState.file){ showErr('errFile','请上传支付凭证截图'); return; }
 
   doRedeem.disabled = true;
@@ -1160,15 +1170,16 @@ doRedeem.addEventListener('click', async ()=>{
     if(!key){
       key = pickNextCard(pool, records, redeemState.ver);
       if(!key){
-        alert('该版本卡密在本设备已全部发放完毕。若你确实已付款，请联系客服并提供支付单号人工补发。');
-        return;
+        // 本机测试记录已把该版本卡全部标记发过（常见于卖家反复测试）：
+        // 不卡死，回退为按订单号稳定取一张，保证每次都能弹出卡密。
+        key = pool[hashStr(recKey) % pool.length];
       }
       records[recKey] = key;
       saveRecords(records);
       refreshStock(bank);
     }
     document.getElementById('rsKey').textContent = key;
-    document.getElementById('rsVer').textContent = redeemState.ver === '3.0' ? 'LK 3.0（最新版）' : 'LK 1.0（经典版）';
+    document.getElementById('rsVer').textContent = redeemState.ver === '3.0' ? 'LK 最新版（LK 3.0）' : 'LK（经典版）';
     document.getElementById('rsOrder').textContent = order.slice(0,4) + '****' + order.slice(-4);
     redeemForm.style.display = 'none';
     redeemResult.style.display = 'block';
@@ -1181,6 +1192,12 @@ doRedeem.addEventListener('click', async ()=>{
 });
 
 document.getElementById('rsAgain').addEventListener('click', resetRedeemForm);
+/* 重置本机测试记录（仅清除当前浏览器的兑换痕迹，不影响线上卡密库） */
+document.getElementById('resetLocal').addEventListener('click', ()=>{
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  refreshStock(KEY_BANK);
+  toast('已清空本机测试记录，可重新按顺序发放');
+});
 document.getElementById('rsCopy').addEventListener('click', async ()=>{
   const key = document.getElementById('rsKey').textContent;
   try{
